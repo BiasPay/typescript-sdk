@@ -1,0 +1,11 @@
+{
+    "name": "@biaspay/server",
+    "version": "1.0.0",
+    "description": "TypeScript Bias API client",
+    "type": "module",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "files": [
+        "dist"
+    ]
+}
