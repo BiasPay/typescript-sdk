@@ -18,6 +18,10 @@ export type InstanceConfig = Config & { apiKey: string };
 
 export type RequestConfig = Partial<Config> & {
     idempotencyKey?: string;
+    /**
+     * An AbortSignal that can be used to cancel the request.
+     */
+    signal?: AbortSignal;
 };
 
 export type Resource = {

@@ -101,9 +101,16 @@ export async function makeRequest(
 
     const idempotencyKey = mergedConfig.idempotencyKey ?? crypto.randomUUID();
 
+    if (mergedConfig.signal?.aborted) {
+        throw mergedConfig.signal.reason;
+    }
+
     let controller!: AbortController;
     const response = await retry(async () => {
         controller = new AbortController();
+
+        const onAbort = () => controller.abort(mergedConfig.signal!.reason);
+        mergedConfig.signal?.addEventListener("abort", onAbort);
 
         const promise = mergedConfig.fetch!(url, {
             method: resource.method,
@@ -125,7 +132,10 @@ export async function makeRequest(
             signal: controller.signal,
         });
         const timeout = setTimeout(() => controller.abort(), mergedConfig.timeout);
-        return await promise.finally(() => clearTimeout(timeout));
+        return await promise.finally(() => {
+            clearTimeout(timeout);
+            mergedConfig.signal?.removeEventListener("abort", onAbort);
+        });
     }, mergedConfig.networkRetries ?? 1);
 
     if (input.stream === true && response.ok) {

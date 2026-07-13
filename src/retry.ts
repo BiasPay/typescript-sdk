@@ -29,7 +29,7 @@ export function retry(fn: () => Promise<Response>, retries: number): Promise<Res
                     return;
                 }
             } catch (error) {
-                if (i === retries - 1) {
+                if (i === retries - 1 || (error instanceof Error && error.name === "AbortError")) {
                     reject(error);
                     return;
                 }

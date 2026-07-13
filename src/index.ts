@@ -1,5 +1,5 @@
 import { type Error as ApiError, resources } from "./generated";
-import type { AssertExpandable, Config } from "./types";
+import type { AssertExpandable, InstanceConfig } from "./types";
 
 export * from "./auto_pagination";
 export type { Expanded } from "./expands";
@@ -20,27 +20,27 @@ export class BiasError extends Error {
 type Resources = ReturnType<typeof resources>;
 export interface Bias extends Resources {}
 
-function createBias(apiKey: string, config: Config = {}) {
-    const fetch_ = config.fetch ?? globalThis.fetch.bind(globalThis);
+function createBias(options: InstanceConfig) {
+    const fetch_ = options.fetch ?? globalThis.fetch.bind(globalThis);
     if (!fetch_) throw new BiasError("No fetch implementation available");
-    if (apiKey == null) throw new BiasError("No API key provided");
+    if (options.apiKey == null) throw new BiasError("No API key provided");
 
-    const baseURL = config.baseURL ?? "https://api.biaspay.com";
-    const networkRetries = config.networkRetries ?? 1;
-    const timeout = config.timeout ?? 30_000;
+    const baseURL = options.baseURL ?? "https://api.biaspay.com";
+    const networkRetries = options.networkRetries ?? 1;
+    const timeout = options.timeout ?? 30_000;
 
     return resources({
-        apiKey,
+        apiKey: options.apiKey,
         fetch: fetch_,
         baseURL,
         networkRetries,
         timeout,
-        headers: config.headers,
+        headers: options.headers,
     });
 }
 
 export const Bias = createBias as unknown as {
-    new (apiKey: string, config?: Config): Bias;
+    new (options: InstanceConfig): Bias;
 };
 
 export function assertExpanded<T>(value: AssertExpandable<T>) {

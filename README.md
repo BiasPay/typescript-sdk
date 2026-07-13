@@ -5,13 +5,13 @@ The official TypeScript/JavaScript server SDK for the [Bias API](https://biaspay
 ## Installation
 
 ```sh
-npm install @biaspay/server
+npm install @biaspay/sdk
 ```
 
 ## Usage
 
 ```ts
-import { Bias } from "@biaspay/server";
+import { Bias } from "@biaspay/sdk";
 
 const bias = new Bias({ apiKey: process.env.BIAS_API_KEY! });
 

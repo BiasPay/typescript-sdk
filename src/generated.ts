@@ -18,470 +18,6 @@ export type List = {
      */
     items: Record<string, unknown>[];
 };
-export type InvalidRequestError = {
-    object: "error";
-    error: {
-        type: "invalid_request_error";
-        live: boolean | null;
-        code:
-            | (
-                  | "already_expired"
-                  | "decryption_failed"
-                  | "amount_exceeds_available"
-                  | "amount_mismatch"
-                  | "customer_mismatch"
-                  | "invoice_mismatch"
-                  | "incorrect_http_method"
-                  | "invalid_api_key"
-                  | "invalid_authorization_scheme"
-                  | "invalid_parameters"
-                  | "invoice_not_sendable"
-                  | "invoice_not_payable"
-                  | "malformed_request"
-                  | "resource_deactivated"
-                  | "resource_immutable"
-                  | "resource_in_use"
-                  | "resource_missing"
-                  | "resource_unassignable"
-                  | "session_closed"
-                  | "suspicious_request"
-                  | "uncancelable_payment"
-                  | "uncapturable_payment"
-                  | "unrefundable_payment"
-                  | "payment_method_unavailable"
-                  | "url_invalid"
-                  | "wrong_file_purpose"
-              )
-            | null;
-        message: string;
-        param: string | null;
-    };
-};
-export type RateLimitError = {
-    object: "error";
-    error: {
-        type: "rate_limit_error";
-        live: boolean | null;
-        code: null;
-        message: string;
-        param: null;
-    };
-};
-export type ServerError = {
-    object: "error";
-    error: {
-        type: "server_error";
-        live: boolean | null;
-        code: null;
-        message: string;
-        param: null;
-    };
-};
-export type CheckoutSessionExpand = {
-    payments?: boolean | PaymentExpand;
-    customer?: boolean | CustomerExpand;
-    invoice?: boolean | InvoiceExpand;
-    line_items?: boolean | LineItemExpand;
-};
-export type PaymentExpand = {
-    customer?: boolean | CustomerExpand;
-    dispute?: boolean | DisputeExpand;
-    invoice?: boolean | InvoiceExpand;
-    payment_method?:
-        | boolean
-        | {
-              customer?: boolean | CustomerExpand;
-          };
-    session?: boolean | CheckoutSessionExpand;
-};
-export type CustomerExpand = Record<PropertyKey, never>;
-export type DisputeExpand = {
-    /**
-     * Expands all evidence fields.
-     */
-    evidence?: boolean;
-    payment?: boolean | PaymentExpand;
-};
-export type InvoiceExpand = {
-    customer?: boolean | CustomerExpand;
-    payments?: boolean | PaymentExpand;
-    line_items?: boolean | LineItemExpand;
-    attachments?: boolean | FileExpand;
-    credit_notes?: boolean | CreditNoteExpand;
-};
-export type LineItemExpand = {
-    product?: boolean | ProductExpand;
-    price?: boolean | PriceExpand;
-    discounts?: boolean | DiscountExpand;
-};
-export type ProductExpand = {
-    images?: boolean | FileExpand;
-    default_price?: boolean | PriceExpand;
-    prices?: boolean | PriceExpand;
-};
-export type FileExpand = Record<PropertyKey, never>;
-export type PriceExpand = {
-    product?: boolean | ProductExpand;
-};
-export type DiscountExpand = {
-    applies_to?: boolean | ProductExpand;
-};
-export type CreditNoteExpand = {
-    invoice?: boolean | InvoiceExpand;
-    line_items?: boolean;
-};
-export type CheckoutSession = {
-    /**
-     * Literal representing the object’s type.
-     */
-    object: "checkout_session";
-    /**
-     * Unique identifier for the object.
-     */
-    id: string;
-    /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
-     */
-    live: boolean;
-    /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
-     */
-    created_at: number;
-    /**
-     * The total of the checkout session in cents.
-     */
-    amount: number;
-    /**
-     * The amount collected from the customer in successful payments.
-     */
-    amount_collected: number;
-    /**
-     * Dual pricing settings for the checkout session. When present, card payments are charged above the session amount using this percentage, while non-card payment methods use the session amount as-is.
-     */
-    dual_pricing: {
-        /**
-         * The dual pricing rate as a percentage. For example, `3` represents 3%. This rate is applied only when the payment method type is `card`.
-         */
-        rate: number;
-    } | null;
-    /**
-     * Information about the client that initiated the checkout session. Populated automatically from the client environment.
-     */
-    client_details: {
-        /**
-         * A unique fingerprint identifying the client device or browser.
-         */
-        fingerprint: string | null;
-        /**
-         * The IP address of the client that initiated the checkout session.
-         */
-        ip_address: string | null;
-        /**
-         * The type of device the client used to initiate the checkout session.
-         */
-        device_type: SessionDeviceType | null;
-    } | null;
-    /**
-     * The client secret for the checkout session. Return this value to checkout elements to initialize the payment form.
-     */
-    client_secret: string;
-    /**
-     * Expandable. The customer associated with the checkout session.
-     */
-    customer: (string | Customer) | null;
-    /**
-     * The customer’s details entered in this session. When the session completes, the created customer will inherit these values.
-     */
-    customer_details: {
-        /**
-         * The customer‘s email address.
-         */
-        email: string | null;
-        /**
-         * The customer‘s full name or business name.
-         */
-        name: string | null;
-        /**
-         * The customer‘s phone number.
-         */
-        phone: string | null;
-    };
-    /**
-     * Expandable. The payments associated with the checkout session.
-     */
-    payments: (Payment[] | null) | null;
-    /**
-     * Expandable. The invoice this checkout session was created from.
-     */
-    invoice: (string | Invoice) | null;
-    /**
-     * The line items representing the products or services being purchased.
-     */
-    line_items: LineItem[] | null;
-    metadata: Metadata;
-    mode: SessionMode;
-    /**
-     * The payment method types accepted by this checkout session.
-     */
-    payment_method_types: ("card" | "us_bank_account")[];
-    status: SessionStatus;
-    submit_label: SessionSubmitLabel;
-};
-export type SessionDeviceType = "mobile" | "desktop";
-export type Customer = {
-    /**
-     * Literal representing the object’s type.
-     */
-    object: "customer";
-    /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
-     */
-    live: boolean;
-    /**
-     * Unique identifier for the object.
-     */
-    id: string;
-    /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
-     */
-    created_at: number;
-    /**
-     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
-     */
-    updated_at: number;
-    /**
-     * Whether the customer has been deleted.
-     */
-    deleted: boolean;
-    /**
-     * The customer‘s full name or business name.
-     */
-    name: string | null;
-    /**
-     * The customer‘s email address.
-     */
-    email: string | null;
-    /**
-     * The customer‘s phone number.
-     */
-    phone: string | null;
-    /**
-     * The external system record linked to this customer, if any.
-     */
-    external_sync: ExternalSync | null;
-    metadata: Metadata;
-};
-export type ExternalSync = {
-    provider: "quickbooks";
-    external_id: string;
-};
-export type Metadata = {
-    [key: string]: any;
-};
-export type Payment = {
-    /**
-     * Literal representing the object’s type.
-     */
-    object: "payment";
-    /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
-     */
-    live: boolean;
-    /**
-     * Unique identifier for the object.
-     */
-    id: string;
-    /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
-     */
-    created_at: number;
-    /**
-     * The amount of the payment in cents.
-     */
-    amount: number;
-    /**
-     * The amount of the payment that is available to be captured.
-     */
-    amount_capturable: number;
-    /**
-     * The amount of the payment that has been received (captured).
-     */
-    amount_received: number;
-    /**
-     * The amount of the payment that has been refunded.
-     */
-    amount_refunded: number;
-    /**
-     * When to capture the payment.
-     */
-    capture_method: "automatic" | "manual";
-    /**
-     * Expandable. The customer associated with the payment.
-     */
-    customer: (string | Customer) | null;
-    /**
-     * A description of the payment’s purpose.
-     */
-    description: string | null;
-    metadata: Metadata;
-    /**
-     * For `failed` payments. Contains information about the failure that occurred.
-     */
-    payment_error: {
-        /**
-         * The error message. This message can be shown to the customer.
-         */
-        message: string | null;
-        /**
-         * The parameter that caused the error.
-         */
-        param: string | null;
-        /**
-         * The decline code from the issuer.
-         */
-        code: PaymentDeclineCode | null;
-        /**
-         * The decline code from the payment network.
-         */
-        network_decline_code: string | null;
-    } | null;
-    /**
-     * Expandable. The payment method used for the payment.
-     */
-    payment_method: string | PaymentMethod;
-    /**
-     * The statement descriptor for the payment.
-     */
-    statement_descriptor: string | null;
-    status: PaymentStatus;
-    /**
-     * Expandable. The latest dispute received for this payment.
-     */
-    dispute: (string | Dispute) | null;
-    /**
-     * Expandable. The checkout session this payment was created from.
-     */
-    session: (string | CheckoutSession) | null;
-    /**
-     * Expandable. The invoice this payment was created from.
-     */
-    invoice: (string | Invoice) | null;
-};
-export type PaymentDeclineCode =
-    | "authentication_required"
-    | "debit_not_authorized"
-    | "call_issuer"
-    | "card_not_supported"
-    | "card_velocity_exceeded"
-    | "account_closed"
-    | "currency_not_supported"
-    | "do_not_honor"
-    | "duplicate_transaction"
-    | "expired_card"
-    | "fraudulent"
-    | "generic_decline"
-    | "incorrect_cvc"
-    | "incorrect_number"
-    | "incorrect_postal_code"
-    | "incorrect_address"
-    | "insufficient_funds"
-    | "invalid_account"
-    | "issuer_not_available"
-    | "lost_card"
-    | "new_account_information_available"
-    | "no_action_taken"
-    | "no_account"
-    | "not_permitted"
-    | "offline_pin_required"
-    | "online_or_offline_pin_required"
-    | "pickup_card"
-    | "pin_try_exceeded"
-    | "processing_error"
-    | "reenter_transaction"
-    | "restricted_card"
-    | "security_violation"
-    | "service_not_allowed"
-    | "stolen_card"
-    | "stop_payment_order"
-    | "transaction_not_allowed"
-    | "try_again_later"
-    | "withdrawal_count_limit_exceeded";
-export type PaymentMethod = {
-    /**
-     * Literal representing the object’s type.
-     */
-    object: "payment_method";
-    /**
-     * Unique identifier for the object.
-     */
-    id: string;
-    /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
-     */
-    live: boolean;
-    /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
-     */
-    created_at: number;
-    /**
-     * Whether the payment method can be used for new payments. Has a value of `false` if the payment method has been deactivated or if it was created without `setup_future_usage`.
-     */
-    active: boolean;
-    /**
-     * Billing information for the payment method.
-     */
-    billing_details: {
-        /**
-         * The cardholder’s billing address.
-         */
-        address: {
-            /**
-             * The address city.
-             */
-            city: string | null;
-            /**
-             * The address country.
-             */
-            country: CountryCode | null;
-            /**
-             * The first line of the address.
-             */
-            line1: string | null;
-            /**
-             * The second line of the address (e.g. unit or floor number).
-             */
-            line2: string | null;
-            /**
-             * The address postal code.
-             */
-            postal_code: string | null;
-            /**
-             * The address state.
-             */
-            state: string | null;
-        };
-        /**
-         * The cardholder’s name.
-         */
-        name: string | null;
-    };
-    /**
-     * The payment method’s card details.
-     */
-    card: Card | null;
-    /**
-     * The payment method’s US bank account details.
-     */
-    us_bank_account: UsBankAccount | null;
-    /**
-     * The type of the payment method.
-     */
-    type: "card" | "us_bank_account";
-    /**
-     * Expandable. The customer this payment method is attached to.
-     */
-    customer: (string | Customer) | null;
-};
 export type CountryCode =
     | "AC"
     | "AD"
@@ -735,6 +271,656 @@ export type CountryCode =
     | "ZA"
     | "ZM"
     | "ZW";
+export type AddressAutocompleteSuggestion = {
+    label: string;
+    secondary_label: string;
+    full_address: string;
+    components: {
+        country?: {
+            name?: string;
+            code?: string;
+        };
+        region?: {
+            name?: string;
+            code?: string;
+        };
+        postal_code?: string;
+        district?: string;
+        place?: string;
+        locality?: string;
+        address?: string;
+    };
+};
+export type InvalidRequestError = {
+    object: "error";
+    error: {
+        type: "invalid_request_error";
+        live: boolean | null;
+        code:
+            | (
+                  | "already_expired"
+                  | "decryption_failed"
+                  | "amount_exceeds_available"
+                  | "amount_mismatch"
+                  | "customer_mismatch"
+                  | "invoice_mismatch"
+                  | "incorrect_http_method"
+                  | "invalid_api_key"
+                  | "invalid_authorization_scheme"
+                  | "invalid_parameters"
+                  | "invoice_not_sendable"
+                  | "invoice_not_payable"
+                  | "malformed_request"
+                  | "resource_deactivated"
+                  | "resource_immutable"
+                  | "resource_in_use"
+                  | "resource_missing"
+                  | "resource_unassignable"
+                  | "session_closed"
+                  | "session_payment_exists"
+                  | "suspicious_request"
+                  | "uncancelable_payment"
+                  | "uncapturable_payment"
+                  | "unrefundable_payment"
+                  | "payment_method_unavailable"
+                  | "url_invalid"
+                  | "wrong_file_purpose"
+              )
+            | null;
+        message: string;
+        param: string | null;
+    };
+};
+export type RateLimitError = {
+    object: "error";
+    error: {
+        type: "rate_limit_error";
+        live: boolean | null;
+        code: null;
+        message: string;
+        param: null;
+    };
+};
+export type ServerError = {
+    object: "error";
+    error: {
+        type: "server_error";
+        live: boolean | null;
+        code: null;
+        message: string;
+        param: null;
+    };
+};
+export type CheckoutSessionExpand = {
+    payments?: boolean | PaymentExpand;
+    customer?: boolean | CustomerExpand;
+    invoice?: boolean | InvoiceExpand;
+    line_items?: boolean | LineItemExpand;
+    shipping_cost?: {
+        shipping_rate?: boolean;
+    } | null;
+    shipping_options?: {
+        shipping_rate?: boolean;
+    } | null;
+};
+export type PaymentExpand = {
+    customer?: boolean | CustomerExpand;
+    dispute?: boolean | DisputeExpand;
+    invoice?: boolean | InvoiceExpand;
+    payment_method?:
+        | boolean
+        | {
+              customer?: boolean | CustomerExpand;
+          };
+    session?: boolean | CheckoutSessionExpand;
+};
+export type CustomerExpand = Record<PropertyKey, never>;
+export type DisputeExpand = {
+    /**
+     * Expands all evidence fields.
+     */
+    evidence?: boolean;
+    payment?: boolean | PaymentExpand;
+};
+export type InvoiceExpand = {
+    customer?: boolean | CustomerExpand;
+    payments?: boolean | PaymentExpand;
+    line_items?: boolean | LineItemExpand;
+    attachments?: boolean | FileExpand;
+    credit_notes?: boolean | CreditNoteExpand;
+};
+export type LineItemExpand = {
+    product?: boolean | ProductExpand;
+    price?: boolean | PriceExpand;
+    discounts?: boolean | DiscountExpand;
+};
+export type ProductExpand = {
+    images?: boolean | FileExpand;
+    default_price?: boolean | PriceExpand;
+    prices?: boolean | PriceExpand;
+};
+export type FileExpand = Record<PropertyKey, never>;
+export type PriceExpand = {
+    product?: boolean | ProductExpand;
+};
+export type DiscountExpand = {
+    applies_to?: boolean | ProductExpand;
+};
+export type CreditNoteExpand = {
+    invoice?: boolean | InvoiceExpand;
+    line_items?: boolean;
+};
+export type CheckoutSession = {
+    /**
+     * Literal representing the object’s type.
+     */
+    object: "checkout_session";
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     */
+    live: boolean;
+    /**
+     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * The total of the checkout session in cents.
+     */
+    amount: number;
+    /**
+     * The amount collected from the customer in successful payments.
+     */
+    amount_collected: number;
+    /**
+     * Dual pricing settings for the checkout session. When present, card payments are charged above the session amount using this percentage, while non-card payment methods use the session amount as-is.
+     */
+    dual_pricing: {
+        /**
+         * The dual pricing rate as a percentage. For example, `3` represents 3%. This rate is applied only when the payment method type is `card`.
+         */
+        rate: number;
+    } | null;
+    /**
+     * Information about the client that initiated the checkout session. Populated automatically from the client environment.
+     */
+    client_details: {
+        /**
+         * A unique fingerprint identifying the client device or browser.
+         */
+        fingerprint: string | null;
+        /**
+         * The IP address of the client that initiated the checkout session.
+         */
+        ip_address: string | null;
+        /**
+         * The type of device the client used to initiate the checkout session.
+         */
+        device_type: SessionDeviceType | null;
+    } | null;
+    /**
+     * The client secret for the checkout session. Return this value to checkout elements to initialize the payment form.
+     */
+    client_secret: string;
+    /**
+     * Expandable. The customer associated with the checkout session.
+     */
+    customer: (string | Customer) | null;
+    /**
+     * The customer’s details entered in this session. When the session completes, the created customer will inherit these values.
+     */
+    customer_details: {
+        /**
+         * The customer‘s email address.
+         */
+        email: string | null;
+        /**
+         * The customer‘s full name or business name.
+         */
+        name: string | null;
+        /**
+         * The customer‘s phone number.
+         */
+        phone: string | null;
+    };
+    /**
+     * The selected shipping rate and its amount.
+     */
+    shipping_cost: {
+        shipping_rate: string | ShippingRate;
+        amount_total: number;
+    } | null;
+    /**
+     * The session’s delivery information.
+     */
+    shipping_details: {
+        /**
+         * The shipping recipient’s name.
+         */
+        name: string | null;
+        /**
+         * The shipping recipient’s phone number.
+         */
+        phone: string | null;
+        /**
+         * The shipping address.
+         */
+        address: Address;
+    } | null;
+    /**
+     * The session’s billing information.
+     */
+    billing_details: {
+        /**
+         * The billing contact’s name.
+         */
+        name: string | null;
+        /**
+         * The billing address.
+         */
+        address: Address;
+    } | null;
+    /**
+     * The shipping options the customer can choose from.
+     */
+    shipping_options: {
+        /**
+         * The total cost for this shipping option, in cents.
+         */
+        shipping_amount: number;
+        /**
+         * Expandable. The shipping rate to use.
+         */
+        shipping_rate: string | ShippingRate;
+    }[];
+    /**
+     * Expandable. The payments associated with the checkout session.
+     */
+    payments: (Payment[] | null) | null;
+    /**
+     * Expandable. The invoice this checkout session was created from.
+     */
+    invoice: (string | Invoice) | null;
+    /**
+     * The line items representing the products or services being purchased.
+     */
+    line_items: LineItem[] | null;
+    metadata: Metadata;
+    mode: SessionMode;
+    /**
+     * The payment method types accepted by this checkout session.
+     */
+    payment_method_types: ("card" | "us_bank_account")[];
+    status: SessionStatus;
+    submit_label: SessionSubmitLabel;
+    /**
+     * The URL to redirect the customer to after the checkout session is completed.
+     */
+    success_url: string | null;
+};
+export type SessionDeviceType = "mobile" | "desktop";
+export type Customer = {
+    /**
+     * Literal representing the object’s type.
+     */
+    object: "customer";
+    /**
+     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     */
+    live: boolean;
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
+     */
+    updated_at: number;
+    /**
+     * Whether the customer has been deleted.
+     */
+    deleted: boolean;
+    /**
+     * The customer‘s full name or business name.
+     */
+    name: string | null;
+    /**
+     * The customer‘s email address.
+     */
+    email: string | null;
+    /**
+     * The customer‘s phone number.
+     */
+    phone: string | null;
+    /**
+     * The external system record linked to this customer, if any.
+     */
+    external_sync: ExternalSync | null;
+    metadata: Metadata;
+};
+export type ExternalSync = {
+    provider: "quickbooks";
+    external_id: string;
+};
+export type Metadata = {
+    [key: string]: any;
+};
+export type ShippingRate = {
+    /**
+     * Literal representing the object’s type.
+     */
+    object: "shipping_rate";
+    /**
+     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     */
+    live: boolean;
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
+     */
+    updated_at: number;
+    /**
+     * Whether the shipping rate has been deleted.
+     */
+    deleted: boolean;
+    /**
+     * Whether the shipping rate can be used for new purchases.
+     */
+    active: boolean;
+    /**
+     * The display name of the shipping rate, shown to customers.
+     */
+    display_name: string;
+    /**
+     * The amount to charge, in cents.
+     */
+    amount: number;
+    /**
+     * The estimated range for how long shipping will take.
+     */
+    delivery_estimate: {
+        /**
+         * The upper bound of the estimated range, inclusive.
+         */
+        maximum: {
+            /**
+             * A unit of time.
+             */
+            unit: DeliveryEstimateUnit;
+            /**
+             * Must be greater than 0.
+             */
+            value: number;
+        } | null;
+        /**
+         * The lower bound of the estimated range, inclusive.
+         */
+        minimum: {
+            /**
+             * A unit of time.
+             */
+            unit: DeliveryEstimateUnit;
+            /**
+             * Must be greater than 0.
+             */
+            value: number;
+        } | null;
+    } | null;
+    metadata: Metadata;
+};
+export type DeliveryEstimateUnit = "business_day" | "day" | "month" | "week";
+export type Address = {
+    /**
+     * The first line of the address.
+     */
+    line1: string | null;
+    /**
+     * The second line of the address.
+     */
+    line2: string | null;
+    /**
+     * The city of the address.
+     */
+    city: string | null;
+    /**
+     * The state or province of the address.
+     */
+    state: string | null;
+    /**
+     * The postal or ZIP code of the address.
+     */
+    postal_code: string | null;
+    /**
+     * The country of the address.
+     */
+    country: CountryCode | null;
+};
+export type Payment = {
+    /**
+     * Literal representing the object’s type.
+     */
+    object: "payment";
+    /**
+     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     */
+    live: boolean;
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * The amount of the payment in cents.
+     */
+    amount: number;
+    /**
+     * The amount of the payment that is available to be captured.
+     */
+    amount_capturable: number;
+    /**
+     * The amount of the payment that has been received (captured).
+     */
+    amount_received: number;
+    /**
+     * The amount of the payment that has been refunded.
+     */
+    amount_refunded: number;
+    /**
+     * When to capture the payment.
+     */
+    capture_method: "automatic" | "manual";
+    /**
+     * Expandable. The customer associated with the payment.
+     */
+    customer: (string | Customer) | null;
+    /**
+     * A description of the payment’s purpose.
+     */
+    description: string | null;
+    metadata: Metadata;
+    /**
+     * For `failed` payments. Contains information about the failure that occurred.
+     */
+    payment_error: {
+        /**
+         * The error message. This message can be shown to the customer.
+         */
+        message: string | null;
+        /**
+         * The parameter that caused the error.
+         */
+        param: string | null;
+        /**
+         * The decline code from the issuer.
+         */
+        code: PaymentDeclineCode | null;
+        /**
+         * The decline code from the payment network.
+         */
+        network_decline_code: string | null;
+    } | null;
+    /**
+     * Expandable. The payment method used for the payment.
+     */
+    payment_method: string | PaymentMethod;
+    /**
+     * The statement descriptor for the payment.
+     */
+    statement_descriptor: string | null;
+    status: PaymentStatus;
+    /**
+     * Expandable. The latest dispute received for this payment.
+     */
+    dispute: (string | Dispute) | null;
+    /**
+     * Expandable. The checkout session this payment was created from.
+     */
+    session: (string | CheckoutSession) | null;
+    /**
+     * Expandable. The invoice this payment was created from.
+     */
+    invoice: (string | Invoice) | null;
+};
+export type PaymentDeclineCode =
+    | "authentication_required"
+    | "debit_not_authorized"
+    | "call_issuer"
+    | "card_not_supported"
+    | "card_velocity_exceeded"
+    | "account_closed"
+    | "currency_not_supported"
+    | "do_not_honor"
+    | "duplicate_transaction"
+    | "expired_card"
+    | "fraudulent"
+    | "generic_decline"
+    | "incorrect_cvc"
+    | "incorrect_number"
+    | "incorrect_postal_code"
+    | "incorrect_address"
+    | "insufficient_funds"
+    | "invalid_account"
+    | "issuer_not_available"
+    | "lost_card"
+    | "new_account_information_available"
+    | "no_action_taken"
+    | "no_account"
+    | "not_permitted"
+    | "offline_pin_required"
+    | "online_or_offline_pin_required"
+    | "pickup_card"
+    | "pin_try_exceeded"
+    | "processing_error"
+    | "reenter_transaction"
+    | "restricted_card"
+    | "security_violation"
+    | "service_not_allowed"
+    | "stolen_card"
+    | "stop_payment_order"
+    | "transaction_not_allowed"
+    | "try_again_later"
+    | "withdrawal_count_limit_exceeded";
+export type PaymentMethod = {
+    /**
+     * Literal representing the object’s type.
+     */
+    object: "payment_method";
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     */
+    live: boolean;
+    /**
+     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * Whether the payment method can be used for new payments. Has a value of `false` if the payment method has been deactivated or if it was created without `setup_future_usage`.
+     */
+    active: boolean;
+    /**
+     * Billing information for the payment method.
+     */
+    billing_details: {
+        /**
+         * The cardholder’s billing address.
+         */
+        address: {
+            /**
+             * The address city.
+             */
+            city: string | null;
+            /**
+             * The address country.
+             */
+            country: CountryCode | null;
+            /**
+             * The first line of the address.
+             */
+            line1: string | null;
+            /**
+             * The second line of the address (e.g. unit or floor number).
+             */
+            line2: string | null;
+            /**
+             * The address postal code.
+             */
+            postal_code: string | null;
+            /**
+             * The address state.
+             */
+            state: string | null;
+        };
+        /**
+         * The cardholder’s name.
+         */
+        name: string | null;
+        /**
+         * The cardholder’s email address.
+         */
+        email: string | null;
+        /**
+         * The cardholder’s phone number.
+         */
+        phone: string | null;
+    };
+    /**
+     * The payment method’s card details.
+     */
+    card: Card | null;
+    /**
+     * The payment method’s US bank account details.
+     */
+    us_bank_account: UsBankAccount | null;
+    /**
+     * The type of the payment method.
+     */
+    type: "card" | "us_bank_account";
+    /**
+     * Expandable. The customer this payment method is attached to.
+     */
+    customer: (string | Customer) | null;
+};
 export type Card = {
     /**
      * Literal representing the object’s type.
@@ -1080,7 +1266,7 @@ export type Invoice = {
     /**
      * The billing address for the invoice.
      */
-    billing_address: Address | null;
+    billing_address: Address;
     /**
      * Expandable. The customer associated with the invoice.
      */
@@ -1110,15 +1296,15 @@ export type Invoice = {
         /**
          * Shipping address for the invoice.
          */
-        address: Address | null;
+        address: Address;
     };
     status: InvoiceStatus;
     /**
      * The due date for the invoice as a Unix timestamp in milliseconds.
      */
-    due_date: number | null;
+    due_at: number | null;
     /**
-     * The number of days until the invoice is due. When the invoice is finalized, this will be used to calculate the due_date if set.
+     * The number of days until the invoice is due. When the invoice is finalized, this will be used to calculate the due_at if set.
      */
     days_until_due: number | null;
     /**
@@ -1142,9 +1328,9 @@ export type Invoice = {
      */
     subtotal: number;
     /**
-     * The total amount of taxes on the invoice.
+     * The total amount of all taxes on the invoice.
      */
-    total_taxes: number;
+    tax_total: number;
     /**
      * The total amount of the invoice after discounts and taxes.
      */
@@ -1152,7 +1338,7 @@ export type Invoice = {
     /**
      * The amount owed on the invoice, net of any issued credit notes. Set when the invoice is finalized and does not decrease as payments are made; use `amount_paid` to track payments.
      */
-    amount_due: number;
+    amount_billed: number;
     /**
      * The amount that has been paid on this invoice.
      */
@@ -1164,7 +1350,7 @@ export type Invoice = {
     /**
      * Expandable. Files related to the invoice that are shown to the customer.
      */
-    attachments: File[] | null;
+    attachments: (File[] | null) | null;
     /**
      * Expandable. The credit notes issued against this invoice.
      */
@@ -1178,7 +1364,7 @@ export type Invoice = {
      */
     footer: string | null;
     /**
-     * Custom fields for the invoice.
+     * Additional customer-visible fields to include on the invoice.
      */
     custom_fields: {
         [key: string]: any;
@@ -1187,32 +1373,6 @@ export type Invoice = {
      * A link to a payment page for this invoice.
      */
     payment_link: string | null;
-};
-export type Address = {
-    /**
-     * The first line of the address.
-     */
-    line1: string | null;
-    /**
-     * The second line of the address.
-     */
-    line2: string | null;
-    /**
-     * The city of the address.
-     */
-    city: string | null;
-    /**
-     * The state or province of the address.
-     */
-    state: string | null;
-    /**
-     * The postal or ZIP code of the address.
-     */
-    postal_code: string | null;
-    /**
-     * The country of the address.
-     */
-    country: CountryCode | null;
 };
 export type LineItem = {
     /**
@@ -1238,7 +1398,6 @@ export type LineItem = {
     type: LineItemType;
     /**
      * The quantity of this product being purchased.
-     * @max 9999
      */
     quantity: number;
     /**
@@ -1468,7 +1627,7 @@ export type CreditNote = {
     /**
      * The total amount of taxes on the credit note.
      */
-    total_taxes: number;
+    tax_total: number;
     /**
      * The total amount credited to the invoice, including taxes.
      */
@@ -1503,7 +1662,6 @@ export type CreditNoteLineItem = {
     unit_amount: number;
     /**
      * The quantity being credited.
-     * @max 9999
      */
     quantity: number;
     /**
@@ -1847,6 +2005,7 @@ export type Event = {
               | Price
               | Product
               | Refund
+              | ShippingRate
           )
         | null;
     /**
@@ -1866,6 +2025,7 @@ export type Event = {
               | Price
               | Product
               | Refund
+              | ShippingRate
           )
         | null;
     /**
@@ -2025,14 +2185,16 @@ export type EventType =
     | "invoice.deleted"
     | "invoice.finalized"
     | "invoice.sent"
-    | "invoireent"
+    | "invoice.reminder_sent"
     | "invoice.voided"
     | "invoice.paid"
     | "invoice.payment_failed"
     | "invoice.marked_uncollectible"
     | "credit_note.created"
     | "credit_note.updated"
-    | "credit_note.voided";
+    | "credit_note.voided"
+    | "shipping_rate.created"
+    | "shipping_rate.updated";
 export type EventContext = {
     /**
      * The email address the document was sent to.
@@ -2125,7 +2287,8 @@ export type EventObjectType =
     | "price"
     | "discount"
     | "invoice"
-    | "credit_note";
+    | "credit_note"
+    | "shipping_rate";
 export type FileFilters = {
     /**
      * Filter by the file's creation date.
@@ -2189,7 +2352,7 @@ export type InvoiceFilters = {
     /**
      * Filter by the invoice's due date as a Unix timestamp in milliseconds
      */
-    due_date?:
+    due_at?:
         | number
         | NumberFilter
         | {
@@ -2297,33 +2460,41 @@ export type PaymentMethodCreateBillingDetails = {
      * The payment method holder’s name.
      */
     name?: string | null;
+    /**
+     * The payment method holder’s email address.
+     */
+    email?: string | null;
+    /**
+     * The payment method holder’s phone number.
+     */
+    phone?: string | null;
     address?: PaymentMethodCreateBillingAddress;
 };
 export type PaymentMethodCreateBillingAddress = {
-    /**
-     * The address city.
-     */
-    city?: string | null;
-    /**
-     * The address country.
-     */
-    country?: CountryCode | null;
     /**
      * The first line of the address.
      */
     line1?: string | null;
     /**
-     * The second line of the address (e.g. unit or floor number).
+     * The second line of the address.
      */
     line2?: string | null;
     /**
-     * The address postal code.
+     * The city of the address.
+     */
+    city?: string | null;
+    /**
+     * The state or province of the address.
+     */
+    state?: string | null;
+    /**
+     * The postal or ZIP code of the address.
      */
     postal_code?: string | null;
     /**
-     * The address state.
+     * The country of the address.
      */
-    state?: string | null;
+    country?: CountryCode | null;
 };
 export type CardDetails = {
     number: string;
@@ -2707,6 +2878,40 @@ export type RefundFilters = {
               }[];
           };
 };
+export type ShippingRateExpand = Record<PropertyKey, never>;
+export type ShippingRateFilters = {
+    /**
+     * Filter by the shipping rate's creation date
+     */
+    created_at?:
+        | number
+        | NumberFilter
+        | {
+              or: NumberFilter[];
+          };
+    /**
+     * Filter by the shipping rate's active status
+     */
+    active?: BooleanFilter;
+    /**
+     * Filter by the shipping rate's display name
+     */
+    display_name?:
+        | string
+        | StringFilter
+        | {
+              or: StringFilter[];
+          };
+    /**
+     * Filter by the shipping rate's amount
+     */
+    amount?:
+        | number
+        | NumberFilter
+        | {
+              or: NumberFilter[];
+          };
+};
 export type StatisticQuery =
     | {
           object: "payment";
@@ -2873,8 +3078,8 @@ export type StatisticQuery =
                   | "total"
                   | "subtotal"
                   | "amount_paid"
-                  | "amount_due"
-                  | "due_date";
+                  | "amount_billed"
+                  | "due_at";
               type: StatisticAggregationType;
           };
           group_by?: {
@@ -3109,12 +3314,23 @@ export type Stats = {
     }[][];
 };
 
+export type CheckoutAddressAutocompleteParams = {
+    input: string;
+    /**
+     * Two-character uppercase ISO 3166-1 alpha-2 country code
+     */
+    country?: CountryCode;
+};
 export type CheckoutSessionPublicKeyParams = Record<PropertyKey, never>;
 export type CheckoutSessionGetParams = {
     expand?: CheckoutSessionExpand;
 };
 export type CheckoutSessionUpdateParams = {
     expand?: CheckoutSessionExpand;
+    /**
+     * Amount in cents for this session. Mutually exclusive with `line_items`. Can only be used if the session was not created with line items.
+     */
+    amount?: number | null;
     /**
      * The line items representing what is being purchased
      */
@@ -3125,7 +3341,7 @@ export type CheckoutSessionUpdateParams = {
                */
               id: string;
               /**
-               * The ID of the price to use for this line item.
+               * The ID of the [price](/api-reference/prices) to use for this line item.
                */
               price?: string | null;
               /**
@@ -3139,12 +3355,11 @@ export type CheckoutSessionUpdateParams = {
           }
         | {
               /**
-               * The ID of the price to use for this line item.
+               * The ID of the [price](/api-reference/prices) to use for this line item.
                */
               price: string;
               /**
                * The quantity of the line item.
-               * @max 9999
                */
               quantity: number;
               /**
@@ -3174,6 +3389,107 @@ export type CheckoutSessionUpdateParams = {
          */
         phone?: string | null;
     };
+    /**
+     * The session’s delivery information.
+     */
+    shipping_details?: {
+        name?: string | null;
+        phone?: string | null;
+        address?: {
+            /**
+             * The first line of the address.
+             */
+            line1?: string | null;
+            /**
+             * The second line of the address.
+             */
+            line2?: string | null;
+            /**
+             * The city of the address.
+             */
+            city?: string | null;
+            /**
+             * The state or province of the address.
+             */
+            state?: string | null;
+            /**
+             * The postal or ZIP code of the address.
+             */
+            postal_code?: string | null;
+            /**
+             * The country of the address.
+             */
+            country?: CountryCode | null;
+        };
+    } | null;
+    /**
+     * The session’s billing information.
+     */
+    billing_details?: {
+        name?: string | null;
+        address?: {
+            /**
+             * The first line of the address.
+             */
+            line1?: string | null;
+            /**
+             * The second line of the address.
+             */
+            line2?: string | null;
+            /**
+             * The city of the address.
+             */
+            city?: string | null;
+            /**
+             * The state or province of the address.
+             */
+            state?: string | null;
+            /**
+             * The postal or ZIP code of the address.
+             */
+            postal_code?: string | null;
+            /**
+             * The country of the address.
+             */
+            country?: CountryCode | null;
+        };
+    } | null;
+    /**
+     * The shipping options the customer can choose from. Replaces all existing shipping options. Omit or pass `null` to leave existing shipping options unchanged.
+     */
+    shipping_options?:
+        | (
+              | string
+              | {
+                    /**
+                     * The display name of the shipping rate, shown to customers.
+                     */
+                    display_name: string;
+                    /**
+                     * The amount to charge, in cents.
+                     */
+                    amount: number;
+                    /**
+                     * The estimated range for how long shipping will take.
+                     */
+                    delivery_estimate?: {
+                        maximum?: {
+                            unit: DeliveryEstimateUnit;
+                            value: number;
+                        } | null;
+                        minimum?: {
+                            unit: DeliveryEstimateUnit;
+                            value: number;
+                        } | null;
+                    } | null;
+                    metadata?: MetadataInput | null;
+                }
+          )[]
+        | null;
+    /**
+     * The selected shipping rate, chosen from the session's shipping options. Pass `null` to clear the current selection.
+     */
+    shipping_rate?: string | null;
     /**
      * Dual pricing settings for the checkout session. When present, card payments are charged above the session amount using this percentage, while non-card payment methods use the session amount as-is.
      */
@@ -3225,7 +3541,7 @@ export type CheckoutSessionListParams = {
 export type CheckoutSessionCreateParams = {
     expand?: CheckoutSessionExpand;
     /**
-     * Amount in cents for this session. Mutually exclusive with line_items and invoice.
+     * Amount in cents for this session. Mutually exclusive with `line_items` and `invoice`.
      */
     amount?: number | null;
     /**
@@ -3234,12 +3550,11 @@ export type CheckoutSessionCreateParams = {
     line_items?:
         | {
               /**
-               * The ID of the price to use for this line item.
+               * The ID of the [price](/api-reference/prices) to use for this line item.
                */
               price: string;
               /**
                * The quantity of the line item.
-               * @max 9999
                */
               quantity: number;
               /**
@@ -3260,6 +3575,71 @@ export type CheckoutSessionCreateParams = {
         name?: string | null;
         phone?: string | null;
     };
+    /**
+     * The session’s delivery information.
+     */
+    shipping_details?: {
+        name?: string | null;
+        phone?: string | null;
+        address?: {
+            /**
+             * The first line of the address.
+             */
+            line1?: string | null;
+            /**
+             * The second line of the address.
+             */
+            line2?: string | null;
+            /**
+             * The city of the address.
+             */
+            city?: string | null;
+            /**
+             * The state or province of the address.
+             */
+            state?: string | null;
+            /**
+             * The postal or ZIP code of the address.
+             */
+            postal_code?: string | null;
+            /**
+             * The country of the address.
+             */
+            country?: CountryCode | null;
+        };
+    } | null;
+    /**
+     * Array of existing [shipping rate](/api-reference/shipping-rates) IDs or shipping rate objects to create.
+     */
+    shipping_options?:
+        | (
+              | string
+              | {
+                    /**
+                     * The display name of the shipping rate, shown to customers.
+                     */
+                    display_name: string;
+                    /**
+                     * The amount to charge, in cents.
+                     */
+                    amount: number;
+                    /**
+                     * The estimated range for how long shipping will take.
+                     */
+                    delivery_estimate?: {
+                        maximum?: {
+                            unit: DeliveryEstimateUnit;
+                            value: number;
+                        } | null;
+                        minimum?: {
+                            unit: DeliveryEstimateUnit;
+                            value: number;
+                        } | null;
+                    } | null;
+                    metadata?: MetadataInput | null;
+                }
+          )[]
+        | null;
     /**
      * Expandable. The invoice this checkout session was created from.
      */
@@ -3286,6 +3666,10 @@ export type CheckoutSessionCreateParams = {
      * @default auto
      */
     submit_label?: SessionSubmitLabel;
+    /**
+     * The URL to redirect the customer to after the checkout session is completed.
+     */
+    success_url?: string | null;
 };
 export type CheckoutSessionExpireParams = Record<PropertyKey, never>;
 export type CreditNoteCreateParams = {
@@ -3312,7 +3696,6 @@ export type CreditNoteCreateParams = {
         unit_amount: number;
         /**
          * The quantity being credited.
-         * @max 9999
          */
         quantity: number;
         /**
@@ -3399,7 +3782,6 @@ export type CreditNoteUpdateParams = {
         unit_amount: number;
         /**
          * The quantity being credited.
-         * @max 9999
          */
         quantity: number;
         /**
@@ -3921,7 +4303,6 @@ export type InvoiceCreateParams = {
               type: "catalog";
               /**
                * The quantity of this item.
-               * @max 9999
                */
               quantity: number;
               /**
@@ -3954,7 +4335,6 @@ export type InvoiceCreateParams = {
               type: "custom";
               /**
                * The quantity of this item.
-               * @max 9999
                */
               quantity: number;
               /**
@@ -3988,9 +4368,9 @@ export type InvoiceCreateParams = {
     /**
      * The due date for this invoice as a Unix timestamp in milliseconds.
      */
-    due_date?: number | null;
+    due_at?: number | null;
     /**
-     * The number of days until the invoice is due. When the invoice is finalized, this will be used to calculate the due_date if set.
+     * The number of days until the invoice is due. When the invoice is finalized, this will be used to calculate the due_at if set.
      */
     days_until_due?: number | null;
     metadata?: MetadataInput | null;
@@ -4007,7 +4387,7 @@ export type InvoiceCreateParams = {
      */
     footer?: string | null;
     /**
-     * Custom fields for the invoice.
+     * Additional customer-visible fields to include on the invoice.
      */
     custom_fields?: {
         [key: string]: any;
@@ -4071,11 +4451,29 @@ export type InvoiceUpdateParams = {
      * The billing address for this invoice.
      */
     billing_address?: {
+        /**
+         * The first line of the address.
+         */
         line1?: string | null;
+        /**
+         * The second line of the address.
+         */
         line2?: string | null;
+        /**
+         * The city of the address.
+         */
         city?: string | null;
+        /**
+         * The state or province of the address.
+         */
         state?: string | null;
+        /**
+         * The postal or ZIP code of the address.
+         */
         postal_code?: string | null;
+        /**
+         * The country of the address.
+         */
         country?: CountryCode | null;
     } | null;
     /**
@@ -4094,11 +4492,29 @@ export type InvoiceUpdateParams = {
          * The shipping address for this invoice.
          */
         address?: {
+            /**
+             * The first line of the address.
+             */
             line1?: string | null;
+            /**
+             * The second line of the address.
+             */
             line2?: string | null;
+            /**
+             * The city of the address.
+             */
             city?: string | null;
+            /**
+             * The state or province of the address.
+             */
             state?: string | null;
+            /**
+             * The postal or ZIP code of the address.
+             */
             postal_code?: string | null;
+            /**
+             * The country of the address.
+             */
             country?: CountryCode | null;
         } | null;
     } | null;
@@ -4113,7 +4529,6 @@ export type InvoiceUpdateParams = {
               type: "catalog";
               /**
                * The quantity of this item.
-               * @max 9999
                */
               quantity: number;
               /**
@@ -4146,7 +4561,6 @@ export type InvoiceUpdateParams = {
               type: "custom";
               /**
                * The quantity of this item.
-               * @max 9999
                */
               quantity: number;
               /**
@@ -4180,9 +4594,9 @@ export type InvoiceUpdateParams = {
     /**
      * The due date for this invoice as a Unix timestamp in milliseconds.
      */
-    due_date?: number | null;
+    due_at?: number | null;
     /**
-     * The number of days until the invoice is due. When the invoice is finalized, this will be used to calculate the due_date if set.
+     * The number of days until the invoice is due. When the invoice is finalized, this will be used to calculate the due_at if set.
      */
     days_until_due?: number | null;
     metadata?: MetadataInput | null;
@@ -4199,7 +4613,7 @@ export type InvoiceUpdateParams = {
      */
     footer?: string | null;
     /**
-     * Custom fields for the invoice.
+     * Additional customer-visible fields to include on the invoice.
      */
     custom_fields?: {
         [key: string]: any;
@@ -4248,34 +4662,42 @@ export type PaymentMethodUpdateParams = {
          */
         address?: {
             /**
-             * The address city.
-             */
-            city?: string | null;
-            /**
-             * The address country.
-             */
-            country?: CountryCode | null;
-            /**
              * The first line of the address.
              */
             line1?: string | null;
             /**
-             * The second line of the address (e.g. unit or floor number).
+             * The second line of the address.
              */
             line2?: string | null;
             /**
-             * The address postal code.
+             * The city of the address.
+             */
+            city?: string | null;
+            /**
+             * The state or province of the address.
+             */
+            state?: string | null;
+            /**
+             * The postal or ZIP code of the address.
              */
             postal_code?: string | null;
             /**
-             * The address state.
+             * The country of the address.
              */
-            state?: string | null;
+            country?: CountryCode | null;
         };
         /**
          * The cardholder’s name
          */
         name?: string | null;
+        /**
+         * The cardholder’s email address
+         */
+        email?: string | null;
+        /**
+         * The cardholder’s phone number
+         */
+        phone?: string | null;
     };
     /**
      * The customer to associate with the payment method
@@ -4608,6 +5030,93 @@ export type RefundCreateParams = {
 export type RequestGetParams = {
     expand?: RequestExpand;
 };
+export type ShippingRateCreateParams = {
+    expand?: ShippingRateExpand;
+    /**
+     * The display name of the shipping rate, shown to customers.
+     */
+    display_name: string;
+    /**
+     * The amount to charge, in cents.
+     */
+    amount: number;
+    /**
+     * The estimated range for how long shipping will take.
+     */
+    delivery_estimate?: {
+        maximum?: {
+            unit: DeliveryEstimateUnit;
+            value: number;
+        } | null;
+        minimum?: {
+            unit: DeliveryEstimateUnit;
+            value: number;
+        } | null;
+    } | null;
+    metadata?: MetadataInput | null;
+};
+export type ShippingRateListParams = {
+    expand?: ShippingRateExpand;
+    /**
+     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     */
+    ending_before?: string;
+    /**
+     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     */
+    starting_after?: string;
+    /**
+     * Maximum number of objects to return.
+     * @min 1
+     * @max 1000
+     * @default 50
+     */
+    limit?: number;
+    /**
+     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     */
+    filters?:
+        | ShippingRateFilters
+        | {
+              or: ShippingRateFilters[];
+          }
+        | {
+              and: (
+                  | ShippingRateFilters
+                  | {
+                        or: ShippingRateFilters[];
+                    }
+              )[];
+          };
+};
+export type ShippingRateGetParams = {
+    expand?: ShippingRateExpand;
+};
+export type ShippingRateUpdateParams = {
+    expand?: ShippingRateExpand;
+    /**
+     * Whether the shipping rate can be used for new purchases.
+     */
+    active?: boolean;
+    /**
+     * The display name of the shipping rate, shown to customers.
+     */
+    display_name?: string;
+    /**
+     * The estimated range for how long shipping will take.
+     */
+    delivery_estimate?: {
+        maximum?: {
+            unit: DeliveryEstimateUnit;
+            value: number;
+        } | null;
+        minimum?: {
+            unit: DeliveryEstimateUnit;
+            value: number;
+        } | null;
+    } | null;
+    metadata?: MetadataInput | null;
+};
 export type StatParams = {
     stats: StatisticQuery[];
 };
@@ -4616,222 +5125,248 @@ import type { InstanceConfig, RequestConfig, Exact } from "./types";
 import type { Expanded } from "./expands";
 export const resources = (config: InstanceConfig) => ({
     checkout: {
-        sessions: {
-            publicKey: (
-                id: string,
-                params?: CheckoutSessionPublicKeyParams,
+        address: {
+            autocomplete: (
+                params: CheckoutAddressAutocompleteParams,
                 requestConfig?: RequestConfig,
             ): Promise<
-                | {
-                      /**
-                       * The RSA-OAEP 4096-bit public key (SPKI, base64-encoded) for this checkout session.
-                       */
-                      public_key: string;
-                  }
-                | InvalidRequestError
-                | InvalidRequestError
-                | RateLimitError
-                | ServerError
+                AddressAutocompleteSuggestion[] | InvalidRequestError | RateLimitError | ServerError
             > =>
                 resource({
-                    path: "/v1/checkout/sessions/{id}/public_key",
-                    method: "GET",
-                    params: {
-                        path: ["id"],
-                        query: [],
-                        body: [],
-                    },
-                    config,
-                })(
-                    {
-                        id,
-                    },
-                    params,
-                    requestConfig,
-                ),
-            get: <P extends CheckoutSessionGetParams>(
-                id: string,
-                params?: Exact<P, CheckoutSessionGetParams>,
-                requestConfig?: RequestConfig,
-            ): Promise<
-                undefined extends P["expand"]
-                    ?
-                          | CheckoutSession
-                          | InvalidRequestError
-                          | InvalidRequestError
-                          | RateLimitError
-                          | ServerError
-                    :
-                          | Expanded<CheckoutSession, P["expand"]>
-                          | InvalidRequestError
-                          | InvalidRequestError
-                          | RateLimitError
-                          | ServerError
-            > =>
-                resource({
-                    path: "/v1/checkout/sessions/{id}",
-                    method: "GET",
-                    params: {
-                        path: ["id"],
-                        query: ["expand"],
-                        body: [],
-                    },
-                    config,
-                })(
-                    {
-                        id,
-                    },
-                    params,
-                    requestConfig,
-                ),
-            update: (
-                id: string,
-                params?: CheckoutSessionUpdateParams,
-                requestConfig?: RequestConfig,
-            ): Promise<
-                | CheckoutSession
-                | InvalidRequestError
-                | InvalidRequestError
-                | (IdempotencyError | InvalidRequestError)
-                | RateLimitError
-                | ServerError
-            > =>
-                resource({
-                    path: "/v1/checkout/sessions/{id}",
-                    method: "PATCH",
-                    contentType: "application/json",
-                    params: {
-                        path: ["id"],
-                        query: ["expand"],
-                        body: [
-                            "line_items",
-                            "customer",
-                            "customer_details",
-                            "dual_pricing",
-                            "metadata",
-                        ],
-                    },
-                    config,
-                })(
-                    {
-                        id,
-                    },
-                    params,
-                    requestConfig,
-                ),
-            list: <P extends CheckoutSessionListParams>(
-                params?: Exact<P, CheckoutSessionListParams>,
-                requestConfig?: RequestConfig,
-            ): Promise<
-                undefined extends P["expand"]
-                    ?
-                          | {
-                                /**
-                                 * Literal representing the object’s type.
-                                 */
-                                object: "list";
-                                /**
-                                 * Whether there are more items in the list
-                                 */
-                                has_more: boolean;
-                                /**
-                                 * An array containing the current page of list items
-                                 */
-                                items: CheckoutSession[];
-                            }
-                          | InvalidRequestError
-                          | RateLimitError
-                          | ServerError
-                    :
-                          | {
-                                /**
-                                 * Literal representing the object’s type.
-                                 */
-                                object: "list";
-                                /**
-                                 * Whether there are more items in the list
-                                 */
-                                has_more: boolean;
-                                /**
-                                 * An array containing the current page of list items
-                                 */
-                                items: Expanded<CheckoutSession, P["expand"]>[];
-                            }
-                          | InvalidRequestError
-                          | RateLimitError
-                          | ServerError
-            > =>
-                resource({
-                    path: "/v1/checkout/sessions",
+                    path: "/v1/checkout/address/autocomplete",
                     method: "GET",
                     params: {
                         path: [],
-                        query: ["expand", "ending_before", "starting_after", "limit", "filters"],
+                        query: ["input", "country"],
                         body: [],
                     },
                     config,
                 })({}, params, requestConfig),
-            create: (
-                params?: CheckoutSessionCreateParams,
-                requestConfig?: RequestConfig,
-            ): Promise<
-                | CheckoutSession
-                | InvalidRequestError
-                | (IdempotencyError | InvalidRequestError)
-                | RateLimitError
-                | ServerError
-            > =>
-                resource({
-                    path: "/v1/checkout/sessions",
-                    method: "POST",
-                    contentType: "application/json",
-                    params: {
-                        path: [],
-                        query: ["expand"],
-                        body: [
-                            "amount",
-                            "line_items",
-                            "customer",
-                            "customer_details",
-                            "invoice",
-                            "dual_pricing",
-                            "metadata",
-                            "mode",
-                            "payment_method_types",
-                            "submit_label",
-                        ],
-                    },
-                    config,
-                })({}, params, requestConfig),
-            expire: (
-                id: string,
-                params?: CheckoutSessionExpireParams,
-                requestConfig?: RequestConfig,
-            ): Promise<
-                | CheckoutSession
-                | InvalidRequestError
-                | InvalidRequestError
-                | (IdempotencyError | InvalidRequestError)
-                | RateLimitError
-                | ServerError
-            > =>
-                resource({
-                    path: "/v1/checkout/sessions/{id}/expire",
-                    method: "POST",
-                    params: {
-                        path: ["id"],
-                        query: [],
-                        body: [],
-                    },
-                    config,
-                })(
-                    {
-                        id,
-                    },
-                    params,
-                    requestConfig,
-                ),
         },
+    },
+    checkoutSessions: {
+        publicKey: (
+            id: string,
+            params?: CheckoutSessionPublicKeyParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | {
+                  /**
+                   * The RSA-OAEP 4096-bit public key (SPKI, base64-encoded) for this checkout session.
+                   */
+                  public_key: string;
+              }
+            | InvalidRequestError
+            | InvalidRequestError
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/checkout_sessions/{id}/public_key",
+                method: "GET",
+                params: {
+                    path: ["id"],
+                    query: [],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        get: <P extends CheckoutSessionGetParams>(
+            id: string,
+            params?: Exact<P, CheckoutSessionGetParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | CheckoutSession
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | Expanded<CheckoutSession, P["expand"]>
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/checkout_sessions/{id}",
+                method: "GET",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        update: (
+            id: string,
+            params?: CheckoutSessionUpdateParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | CheckoutSession
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/checkout_sessions/{id}",
+                method: "PATCH",
+                contentType: "application/json",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: [
+                        "amount",
+                        "line_items",
+                        "customer",
+                        "customer_details",
+                        "shipping_details",
+                        "billing_details",
+                        "shipping_options",
+                        "shipping_rate",
+                        "dual_pricing",
+                        "metadata",
+                    ],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        list: <P extends CheckoutSessionListParams>(
+            params?: Exact<P, CheckoutSessionListParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | {
+                            /**
+                             * Literal representing the object’s type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more items in the list
+                             */
+                            has_more: boolean;
+                            /**
+                             * An array containing the current page of list items
+                             */
+                            items: CheckoutSession[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | {
+                            /**
+                             * Literal representing the object’s type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more items in the list
+                             */
+                            has_more: boolean;
+                            /**
+                             * An array containing the current page of list items
+                             */
+                            items: Expanded<CheckoutSession, P["expand"]>[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/checkout_sessions",
+                method: "GET",
+                params: {
+                    path: [],
+                    query: ["expand", "ending_before", "starting_after", "limit", "filters"],
+                    body: [],
+                },
+                config,
+            })({}, params, requestConfig),
+        create: (
+            params?: CheckoutSessionCreateParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | CheckoutSession
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/checkout_sessions",
+                method: "POST",
+                contentType: "application/json",
+                params: {
+                    path: [],
+                    query: ["expand"],
+                    body: [
+                        "amount",
+                        "line_items",
+                        "customer",
+                        "customer_details",
+                        "shipping_details",
+                        "shipping_options",
+                        "invoice",
+                        "dual_pricing",
+                        "metadata",
+                        "mode",
+                        "payment_method_types",
+                        "submit_label",
+                        "success_url",
+                    ],
+                },
+                config,
+            })({}, params, requestConfig),
+        expire: (
+            id: string,
+            params?: CheckoutSessionExpireParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | CheckoutSession
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/checkout_sessions/{id}/expire",
+                method: "POST",
+                params: {
+                    path: ["id"],
+                    query: [],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
     },
     creditNotes: {
         create: (
@@ -5695,7 +6230,7 @@ export const resources = (config: InstanceConfig) => ({
                         "billing_address",
                         "shipping_details",
                         "line_items",
-                        "due_date",
+                        "due_at",
                         "days_until_due",
                         "metadata",
                         "attachments",
@@ -5848,7 +6383,7 @@ export const resources = (config: InstanceConfig) => ({
                         "billing_address",
                         "shipping_details",
                         "line_items",
-                        "due_date",
+                        "due_at",
                         "days_until_due",
                         "metadata",
                         "attachments",
@@ -6838,6 +7373,145 @@ export const resources = (config: InstanceConfig) => ({
                     path: ["id"],
                     query: ["expand"],
                     body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+    },
+    shippingRates: {
+        create: (
+            params: ShippingRateCreateParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | ShippingRate
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/shipping_rates",
+                method: "POST",
+                contentType: "application/json",
+                params: {
+                    path: [],
+                    query: ["expand"],
+                    body: ["display_name", "amount", "delivery_estimate", "metadata"],
+                },
+                config,
+            })({}, params, requestConfig),
+        list: <P extends ShippingRateListParams>(
+            params?: Exact<P, ShippingRateListParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | {
+                            /**
+                             * Literal representing the object’s type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more items in the list
+                             */
+                            has_more: boolean;
+                            /**
+                             * An array containing the current page of list items
+                             */
+                            items: ShippingRate[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | {
+                            /**
+                             * Literal representing the object’s type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more items in the list
+                             */
+                            has_more: boolean;
+                            /**
+                             * An array containing the current page of list items
+                             */
+                            items: Expanded<ShippingRate, P["expand"]>[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/shipping_rates",
+                method: "GET",
+                params: {
+                    path: [],
+                    query: ["expand", "ending_before", "starting_after", "limit", "filters"],
+                    body: [],
+                },
+                config,
+            })({}, params, requestConfig),
+        get: <P extends ShippingRateGetParams>(
+            id: string,
+            params?: Exact<P, ShippingRateGetParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | ShippingRate
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | Expanded<ShippingRate, P["expand"]>
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/shipping_rates/{id}",
+                method: "GET",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        update: (
+            id: string,
+            params?: ShippingRateUpdateParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | ShippingRate
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/shipping_rates/{id}",
+                method: "PATCH",
+                contentType: "application/json",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: ["active", "display_name", "delivery_estimate", "metadata"],
                 },
                 config,
             })(
