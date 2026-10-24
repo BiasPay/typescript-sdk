@@ -10,6 +10,7 @@ export async function* iterateListPages<TParams, TResult extends List<any> | { o
     while (true) {
         const response = await resource(currentParams, config);
         if (response.object === "error") {
+            yield response;
             return response;
         }
         yield response;

@@ -3,9 +3,9 @@ export type Config = {
     baseURL?: string;
     networkRetries?: number;
     /**
-     * Maxmimum request duration, in milliseconds.
+     * Maximum request duration, in milliseconds.
      * An error will be thrown if the request takes longer than `timeout`
-     * @default 10_000 // 10 seconds
+     * @default 30_000 // 30 seconds
      **/
     timeout?: number;
     /**
@@ -22,6 +22,11 @@ export type RequestConfig = Partial<Config> & {
      * An AbortSignal that can be used to cancel the request.
      */
     signal?: AbortSignal;
+    /**
+     * Whether an event stream reconnects after it drops, catching up on the events it missed.
+     * @default true
+     */
+    reconnect?: boolean;
 };
 
 export type Resource = {

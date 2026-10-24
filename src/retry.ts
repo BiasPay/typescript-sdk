@@ -1,5 +1,7 @@
-function shouldRetry({ status }: { status: number }) {
-    return status === 429 || status >= 500;
+function shouldRetry(response: Response) {
+    // A replayed response is the stored outcome for this idempotency key; retrying returns it again.
+    if (response.headers.get("idempotency-replay") === "true") return false;
+    return response.status === 429 || response.status >= 500;
 }
 
 function timeoutTime(i: number) {
@@ -7,35 +9,29 @@ function timeoutTime(i: number) {
     return Math.min(2 ** i * 10, maxTimeout);
 }
 
-export function retry(fn: () => Promise<Response>, retries: number): Promise<Response> {
-    if (!retries) {
-        return fn();
+export async function retry(fn: () => Promise<Response>, retries: number): Promise<Response> {
+    const retryCount = Math.max(0, Math.floor(retries));
+
+    for (let i = 0; i <= retryCount; i++) {
+        try {
+            const response = await fn();
+            if (response.ok || !shouldRetry(response) || i === retryCount) {
+                return response;
+            }
+        } catch (error) {
+            if (
+                i === retryCount ||
+                (typeof error === "object" &&
+                    error !== null &&
+                    "name" in error &&
+                    error.name === "AbortError")
+            ) {
+                throw error;
+            }
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, timeoutTime(i)));
     }
 
-    return new Promise<Response>(async (resolve, reject) => {
-        for (let i = 0; i < retries; i++) {
-            try {
-                const response = await fn();
-                if (response.ok) {
-                    resolve(response);
-                    return;
-                }
-                if (!shouldRetry(response)) {
-                    resolve(response);
-                    return;
-                }
-                if (i === retries - 1) {
-                    resolve(response);
-                    return;
-                }
-            } catch (error) {
-                if (i === retries - 1 || (error instanceof Error && error.name === "AbortError")) {
-                    reject(error);
-                    return;
-                }
-            }
-
-            await new Promise((resolve) => setTimeout(resolve, timeoutTime(i)));
-        }
-    });
+    throw new Error("Retry loop exited unexpectedly");
 }

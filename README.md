@@ -1,6 +1,6 @@
 # Bias TypeScript SDK
 
-The official TypeScript/JavaScript server SDK for the [Bias API](https://biaspay.com/docs/api-reference).
+The official TypeScript/JavaScript server SDK for the [Bias API](https://biaspay.com/docs/api).
 
 ## Installation
 

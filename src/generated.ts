@@ -6,17 +6,380 @@ export type Error =
     | RateLimitError;
 export type List = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "list";
     /**
-     * Whether there are more items in the list
+     * Whether there are more objects beyond this page.
      */
     has_more: boolean;
     /**
-     * An array containing the current page of list items
+     * The objects on this page.
      */
     items: Record<string, unknown>[];
+};
+export type CheckoutSessionExpand = {
+    payments?: (boolean | PaymentExpand) | null;
+    customer?: (boolean | CustomerExpand) | null;
+    invoice?: (boolean | InvoiceExpand) | null;
+    line_items?: (boolean | LineItemExpand) | null;
+    discounts?: (boolean | AppliedDiscountExpand) | null;
+    shipping_cost?: {
+        shipping_rate?: boolean | null;
+    } | null;
+    shipping_options?: {
+        shipping_rate?: boolean | null;
+    } | null;
+};
+export type PaymentExpand = {
+    customer?: (boolean | CustomerExpand) | null;
+    dispute?: (boolean | DisputeExpand) | null;
+    invoice?: (boolean | InvoiceExpand) | null;
+    payment_method?:
+        | (
+              | boolean
+              | {
+                    customer?: (boolean | CustomerExpand) | null;
+                }
+          )
+        | null;
+    session?: (boolean | CheckoutSessionExpand) | null;
+};
+export type CustomerExpand = Record<PropertyKey, never>;
+export type DisputeExpand = {
+    /**
+     * Expands all evidence fields.
+     */
+    evidence?: boolean | null;
+    payment?: (boolean | PaymentExpand) | null;
+};
+export type InvoiceExpand = {
+    customer?: (boolean | CustomerExpand) | null;
+    payments?: (boolean | PaymentExpand) | null;
+    line_items?: (boolean | LineItemExpand) | null;
+    discounts?: (boolean | AppliedDiscountExpand) | null;
+    attachments?: (boolean | FileExpand) | null;
+    credit_notes?: (boolean | CreditNoteExpand) | null;
+};
+export type LineItemExpand = {
+    product?: (boolean | ProductExpand) | null;
+    price?: (boolean | PriceExpand) | null;
+    discounts?: (boolean | AppliedDiscountExpand) | null;
+};
+export type ProductExpand = {
+    images?: (boolean | FileExpand) | null;
+    default_price?: (boolean | PriceExpand) | null;
+    prices?: (boolean | PriceExpand) | null;
+};
+export type FileExpand = Record<PropertyKey, never>;
+export type PriceExpand = {
+    product?: (boolean | ProductExpand) | null;
+};
+export type AppliedDiscountExpand = {
+    discount?: (boolean | DiscountExpand) | null;
+    customer?: (boolean | CustomerExpand) | null;
+};
+export type DiscountExpand = {
+    applies_to?: (boolean | ProductExpand) | null;
+};
+export type CreditNoteExpand = {
+    invoice?: (boolean | InvoiceExpand) | null;
+    customer?: (boolean | CustomerExpand) | null;
+    line_items?: boolean | null;
+};
+export type CheckoutSession = {
+    /**
+     * The object's type.
+     */
+    object: "checkout_session";
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
+    live: boolean;
+    /**
+     * When the object was created, in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * When the object was last updated, in milliseconds since the Unix epoch.
+     */
+    updated_at: number;
+    /**
+     * The total in cents, including shipping and tax. For an invoice's session, it's what the invoice has left to pay.
+     * @min 0
+     */
+    total: number;
+    /**
+     * The line items' amount after discounts, before shipping and tax, in cents.
+     * @min 0
+     */
+    subtotal: number;
+    /**
+     * The amount the session's successful payments collected, in cents.
+     */
+    amount_collected: number;
+    /**
+     * The amount left to pay in cents, after payments that succeeded or are processing. `0` once the session isn't `open`. With dual pricing, card payments charge `dual_pricing.amount_remaining` instead.
+     * @min 0
+     */
+    amount_remaining: number;
+    /**
+     * The tax in `total`, in cents.
+     * @min 0
+     */
+    tax_total: number;
+    /**
+     * Whether the customer can enter discount codes.
+     */
+    allow_discount_codes: boolean;
+    /**
+     * Dual pricing on a one-off invoice's session that accepts bank payments. Card payments pay `total` plus `rate`, and bank payments pay `total`.
+     */
+    dual_pricing: {
+        /**
+         * The percentage card payments add, such as `3` for 3%.
+         */
+        rate: number;
+        /**
+         * The amount left to pay at the card price, in cents.
+         * @min 0
+         */
+        amount_remaining: number;
+    } | null;
+    /**
+     * The customer's browser, recorded when they open the session.
+     */
+    client_details: {
+        /**
+         * A fingerprint of the customer's browser.
+         */
+        fingerprint: string | null;
+        /**
+         * The customer's IP address.
+         */
+        ip_address: string | null;
+        /**
+         * The customer's device type.
+         */
+        device_type: SessionDeviceType | null;
+    } | null;
+    /**
+     * The secret that loads the session in Checkout elements.
+     */
+    client_secret: string;
+    /**
+     * Expandable. The session's customer. Without one, Bias creates a customer from `customer_details` when the session completes.
+     */
+    customer: (string | Customer) | null;
+    /**
+     * The customer's contact details.
+     */
+    customer_details: {
+        /**
+         * The customer's email address.
+         */
+        email: string | null;
+        /**
+         * The customer's full name or business name.
+         */
+        name: string | null;
+        /**
+         * The customer's phone number.
+         */
+        phone: string | null;
+    };
+    /**
+     * The selected shipping option.
+     */
+    shipping_cost: {
+        /**
+         * Expandable. The selected shipping rate.
+         */
+        shipping_rate: string | ShippingRate;
+        /**
+         * The shipping cost, in cents.
+         * @min 0
+         */
+        amount: number;
+    } | null;
+    /**
+     * The name, phone and address the order ships to.
+     */
+    shipping_details: ShippingDetails | null;
+    /**
+     * Where checkout collects a shipping address, or `null` when it doesn't collect one.
+     */
+    shipping_address_collection: ShippingAddressCollection | null;
+    /**
+     * Which billing details checkout collects, or `null` when it doesn't collect any.
+     */
+    billing_details_collection: BillingDetailsCollection | null;
+    /**
+     * Whether checkout collects the customer's phone number. Sessions that collect a shipping address ask for it there and save it as the shipping phone too.
+     */
+    phone_number_collection: boolean;
+    /**
+     * The billing name and address.
+     */
+    billing_details: {
+        /**
+         * The billing name.
+         */
+        name: string | null;
+        /**
+         * The billing address.
+         */
+        address: Address;
+    } | null;
+    /**
+     * The shipping options the customer can choose from.
+     */
+    shipping_options: {
+        /**
+         * The option's shipping cost, in cents.
+         * @min 0
+         */
+        shipping_amount: number;
+        /**
+         * The shipping rate.
+         */
+        shipping_rate: string | ShippingRate;
+    }[];
+    /**
+     * Expandable. The session's payments.
+     */
+    payments: (Payment[] | null) | null;
+    /**
+     * Expandable. The invoice the session pays.
+     */
+    invoice: (string | Invoice) | null;
+    /**
+     * In `subscription` mode, the subscription the session created. In `setup` mode, the subscription whose payment method it replaces.
+     */
+    subscription: string | null;
+    /**
+     * The renewal terms the customer agrees to by paying, shown under the payment button.
+     */
+    subscription_terms: string | null;
+    /**
+     * Settings for the subscription a `subscription` mode session creates.
+     */
+    subscription_data: {
+        /**
+         * The days of free trial the subscription starts with, from when the session completes.
+         */
+        trial_period_days: number | null;
+        /**
+         * Metadata for the subscription the session creates.
+         */
+        metadata: Metadata;
+    } | null;
+    /**
+     * The ACH debit authorization the customer accepts when the session saves a personal bank account for later payments, recorded on the account's [mandate](/api/mandates). `null` when the session doesn't save bank accounts.
+     */
+    mandate_text: string | null;
+    /**
+     * The `mandate_text` for a company bank account (`account_holder_type: company`).
+     */
+    company_mandate_text: string | null;
+    /**
+     * Expandable. What the customer is buying.
+     */
+    line_items: LineItem[] | null;
+    /**
+     * Expandable. Discounts on the whole session.
+     */
+    discounts: AppliedDiscount[] | null;
+    metadata: Metadata;
+    mode: SessionMode;
+    /**
+     * The payment method types the customer can pay with.
+     */
+    payment_method_types: ("card" | "us_bank_account" | "apple_pay")[];
+    status: SessionStatus;
+    submit_label: SessionSubmitLabel;
+    /**
+     * Where Bias Checkout sends the customer after the session completes.
+     */
+    success_url: string | null;
+    /**
+     * The session's Bias Checkout page.
+     */
+    url: string;
+};
+export type SessionDeviceType = "mobile" | "desktop";
+export type Customer = {
+    /**
+     * The object's type.
+     */
+    object: "customer";
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
+    live: boolean;
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * When the object was created, in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * When the object was last updated, in milliseconds since the Unix epoch.
+     */
+    updated_at: number;
+    /**
+     * Whether the customer has been deleted.
+     */
+    deleted: boolean;
+    /**
+     * The customer's full name or business name.
+     */
+    name: string | null;
+    /**
+     * The customer's email address.
+     */
+    email: string | null;
+    /**
+     * The customer's phone number.
+     */
+    phone: string | null;
+    /**
+     * The customer's saved shipping recipient and address.
+     */
+    shipping_details: ShippingDetails | null;
+    /**
+     * The payment method charged for the customer's invoices and subscriptions that don't set their own `default_payment_method`.
+     */
+    default_payment_method: string | null;
+    /**
+     * The customer's balance in cents: credit when positive, owed when negative. It's applied to the customer's invoices when they're finalized.
+     */
+    balance: number;
+    /**
+     * The customer's record in a connected accounting system.
+     */
+    external_sync: ExternalSync | null;
+    metadata: Metadata;
+};
+export type ShippingDetails = {
+    /**
+     * The recipient's name.
+     */
+    name: string | null;
+    /**
+     * The recipient's phone number.
+     */
+    phone: string | null;
+    /**
+     * The shipping address.
+     */
+    address: Address;
 };
 export type CountryCode =
     | "AC"
@@ -271,342 +634,40 @@ export type CountryCode =
     | "ZA"
     | "ZM"
     | "ZW";
-export type AddressAutocompleteSuggestion = {
-    label: string;
-    secondary_label: string;
-    full_address: string;
-    components: {
-        country?: {
-            name?: string;
-            code?: string;
-        };
-        region?: {
-            name?: string;
-            code?: string;
-        };
-        postal_code?: string;
-        district?: string;
-        place?: string;
-        locality?: string;
-        address?: string;
-    };
-};
-export type InvalidRequestError = {
-    object: "error";
-    error: {
-        type: "invalid_request_error";
-        live: boolean | null;
-        code:
-            | (
-                  | "already_expired"
-                  | "decryption_failed"
-                  | "amount_exceeds_available"
-                  | "amount_mismatch"
-                  | "customer_mismatch"
-                  | "invoice_mismatch"
-                  | "incorrect_http_method"
-                  | "invalid_api_key"
-                  | "invalid_authorization_scheme"
-                  | "invalid_parameters"
-                  | "invoice_not_sendable"
-                  | "invoice_not_payable"
-                  | "malformed_request"
-                  | "resource_deactivated"
-                  | "resource_immutable"
-                  | "resource_in_use"
-                  | "resource_missing"
-                  | "resource_unassignable"
-                  | "session_closed"
-                  | "session_payment_exists"
-                  | "suspicious_request"
-                  | "uncancelable_payment"
-                  | "uncapturable_payment"
-                  | "unrefundable_payment"
-                  | "payment_method_unavailable"
-                  | "url_invalid"
-                  | "wrong_file_purpose"
-              )
-            | null;
-        message: string;
-        param: string | null;
-    };
-};
-export type RateLimitError = {
-    object: "error";
-    error: {
-        type: "rate_limit_error";
-        live: boolean | null;
-        code: null;
-        message: string;
-        param: null;
-    };
-};
-export type ServerError = {
-    object: "error";
-    error: {
-        type: "server_error";
-        live: boolean | null;
-        code: null;
-        message: string;
-        param: null;
-    };
-};
-export type CheckoutSessionExpand = {
-    payments?: boolean | PaymentExpand;
-    customer?: boolean | CustomerExpand;
-    invoice?: boolean | InvoiceExpand;
-    line_items?: boolean | LineItemExpand;
-    shipping_cost?: {
-        shipping_rate?: boolean;
-    } | null;
-    shipping_options?: {
-        shipping_rate?: boolean;
-    } | null;
-};
-export type PaymentExpand = {
-    customer?: boolean | CustomerExpand;
-    dispute?: boolean | DisputeExpand;
-    invoice?: boolean | InvoiceExpand;
-    payment_method?:
-        | boolean
-        | {
-              customer?: boolean | CustomerExpand;
-          };
-    session?: boolean | CheckoutSessionExpand;
-};
-export type CustomerExpand = Record<PropertyKey, never>;
-export type DisputeExpand = {
+export type Address = {
     /**
-     * Expands all evidence fields.
+     * The first line of the address.
      */
-    evidence?: boolean;
-    payment?: boolean | PaymentExpand;
-};
-export type InvoiceExpand = {
-    customer?: boolean | CustomerExpand;
-    payments?: boolean | PaymentExpand;
-    line_items?: boolean | LineItemExpand;
-    attachments?: boolean | FileExpand;
-    credit_notes?: boolean | CreditNoteExpand;
-};
-export type LineItemExpand = {
-    product?: boolean | ProductExpand;
-    price?: boolean | PriceExpand;
-    discounts?: boolean | DiscountExpand;
-};
-export type ProductExpand = {
-    images?: boolean | FileExpand;
-    default_price?: boolean | PriceExpand;
-    prices?: boolean | PriceExpand;
-};
-export type FileExpand = Record<PropertyKey, never>;
-export type PriceExpand = {
-    product?: boolean | ProductExpand;
-};
-export type DiscountExpand = {
-    applies_to?: boolean | ProductExpand;
-};
-export type CreditNoteExpand = {
-    invoice?: boolean | InvoiceExpand;
-    line_items?: boolean;
-};
-export type CheckoutSession = {
+    line1: string | null;
     /**
-     * Literal representing the object’s type.
+     * The second line of the address, such as a unit or floor.
      */
-    object: "checkout_session";
+    line2: string | null;
     /**
-     * Unique identifier for the object.
+     * The city.
      */
-    id: string;
+    city: string | null;
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * The state or province.
      */
-    live: boolean;
+    state: string | null;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * The postal or ZIP code.
      */
-    created_at: number;
+    postal_code: string | null;
     /**
-     * The total of the checkout session in cents.
+     * The country.
      */
-    amount: number;
-    /**
-     * The amount collected from the customer in successful payments.
-     */
-    amount_collected: number;
-    /**
-     * Dual pricing settings for the checkout session. When present, card payments are charged above the session amount using this percentage, while non-card payment methods use the session amount as-is.
-     */
-    dual_pricing: {
-        /**
-         * The dual pricing rate as a percentage. For example, `3` represents 3%. This rate is applied only when the payment method type is `card`.
-         */
-        rate: number;
-    } | null;
-    /**
-     * Information about the client that initiated the checkout session. Populated automatically from the client environment.
-     */
-    client_details: {
-        /**
-         * A unique fingerprint identifying the client device or browser.
-         */
-        fingerprint: string | null;
-        /**
-         * The IP address of the client that initiated the checkout session.
-         */
-        ip_address: string | null;
-        /**
-         * The type of device the client used to initiate the checkout session.
-         */
-        device_type: SessionDeviceType | null;
-    } | null;
-    /**
-     * The client secret for the checkout session. Return this value to checkout elements to initialize the payment form.
-     */
-    client_secret: string;
-    /**
-     * Expandable. The customer associated with the checkout session.
-     */
-    customer: (string | Customer) | null;
-    /**
-     * The customer’s details entered in this session. When the session completes, the created customer will inherit these values.
-     */
-    customer_details: {
-        /**
-         * The customer‘s email address.
-         */
-        email: string | null;
-        /**
-         * The customer‘s full name or business name.
-         */
-        name: string | null;
-        /**
-         * The customer‘s phone number.
-         */
-        phone: string | null;
-    };
-    /**
-     * The selected shipping rate and its amount.
-     */
-    shipping_cost: {
-        shipping_rate: string | ShippingRate;
-        amount_total: number;
-    } | null;
-    /**
-     * The session’s delivery information.
-     */
-    shipping_details: {
-        /**
-         * The shipping recipient’s name.
-         */
-        name: string | null;
-        /**
-         * The shipping recipient’s phone number.
-         */
-        phone: string | null;
-        /**
-         * The shipping address.
-         */
-        address: Address;
-    } | null;
-    /**
-     * The session’s billing information.
-     */
-    billing_details: {
-        /**
-         * The billing contact’s name.
-         */
-        name: string | null;
-        /**
-         * The billing address.
-         */
-        address: Address;
-    } | null;
-    /**
-     * The shipping options the customer can choose from.
-     */
-    shipping_options: {
-        /**
-         * The total cost for this shipping option, in cents.
-         */
-        shipping_amount: number;
-        /**
-         * Expandable. The shipping rate to use.
-         */
-        shipping_rate: string | ShippingRate;
-    }[];
-    /**
-     * Expandable. The payments associated with the checkout session.
-     */
-    payments: (Payment[] | null) | null;
-    /**
-     * Expandable. The invoice this checkout session was created from.
-     */
-    invoice: (string | Invoice) | null;
-    /**
-     * The line items representing the products or services being purchased.
-     */
-    line_items: LineItem[] | null;
-    metadata: Metadata;
-    mode: SessionMode;
-    /**
-     * The payment method types accepted by this checkout session.
-     */
-    payment_method_types: ("card" | "us_bank_account")[];
-    status: SessionStatus;
-    submit_label: SessionSubmitLabel;
-    /**
-     * The URL to redirect the customer to after the checkout session is completed.
-     */
-    success_url: string | null;
-};
-export type SessionDeviceType = "mobile" | "desktop";
-export type Customer = {
-    /**
-     * Literal representing the object’s type.
-     */
-    object: "customer";
-    /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
-     */
-    live: boolean;
-    /**
-     * Unique identifier for the object.
-     */
-    id: string;
-    /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
-     */
-    created_at: number;
-    /**
-     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
-     */
-    updated_at: number;
-    /**
-     * Whether the customer has been deleted.
-     */
-    deleted: boolean;
-    /**
-     * The customer‘s full name or business name.
-     */
-    name: string | null;
-    /**
-     * The customer‘s email address.
-     */
-    email: string | null;
-    /**
-     * The customer‘s phone number.
-     */
-    phone: string | null;
-    /**
-     * The external system record linked to this customer, if any.
-     */
-    external_sync: ExternalSync | null;
-    metadata: Metadata;
+    country: CountryCode | null;
 };
 export type ExternalSync = {
+    /**
+     * The connected accounting system.
+     */
     provider: "quickbooks";
+    /**
+     * The record's ID in that system.
+     */
     external_id: string;
 };
 export type Metadata = {
@@ -614,11 +675,11 @@ export type Metadata = {
 };
 export type ShippingRate = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "shipping_rate";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -626,11 +687,11 @@ export type ShippingRate = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
+     * When the object was last updated, in milliseconds since the Unix epoch.
      */
     updated_at: number;
     /**
@@ -638,19 +699,20 @@ export type ShippingRate = {
      */
     deleted: boolean;
     /**
-     * Whether the shipping rate can be used for new purchases.
+     * Whether the shipping rate can be set on a subscription.
      */
     active: boolean;
     /**
-     * The display name of the shipping rate, shown to customers.
+     * The shipping rate's name, shown to customers.
      */
     display_name: string;
     /**
-     * The amount to charge, in cents.
+     * The shipping cost, in cents.
+     * @min 0
      */
     amount: number;
     /**
-     * The estimated range for how long shipping will take.
+     * How long delivery is estimated to take.
      */
     delivery_estimate: {
         /**
@@ -658,11 +720,11 @@ export type ShippingRate = {
          */
         maximum: {
             /**
-             * A unit of time.
+             * The unit of `value`.
              */
             unit: DeliveryEstimateUnit;
             /**
-             * Must be greater than 0.
+             * The number of `unit`s.
              */
             value: number;
         } | null;
@@ -671,11 +733,11 @@ export type ShippingRate = {
          */
         minimum: {
             /**
-             * A unit of time.
+             * The unit of `value`.
              */
             unit: DeliveryEstimateUnit;
             /**
-             * Must be greater than 0.
+             * The number of `unit`s.
              */
             value: number;
         } | null;
@@ -683,39 +745,29 @@ export type ShippingRate = {
     metadata: Metadata;
 };
 export type DeliveryEstimateUnit = "business_day" | "day" | "month" | "week";
-export type Address = {
+export type ShippingAddressCollection = {
     /**
-     * The first line of the address.
+     * The countries a shipping address can be in.
      */
-    line1: string | null;
+    allowed_countries: CountryCode[];
+};
+export type BillingDetailsCollection = {
     /**
-     * The second line of the address.
+     * Whether checkout collects the billing name.
      */
-    line2: string | null;
+    name: boolean;
     /**
-     * The city of the address.
+     * Whether checkout collects the full billing address. Card payments collect the billing country and postal code either way.
      */
-    city: string | null;
-    /**
-     * The state or province of the address.
-     */
-    state: string | null;
-    /**
-     * The postal or ZIP code of the address.
-     */
-    postal_code: string | null;
-    /**
-     * The country of the address.
-     */
-    country: CountryCode | null;
+    address: boolean;
 };
 export type Payment = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "payment";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -723,44 +775,65 @@ export type Payment = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * The amount of the payment in cents.
+     * The amount of the payment, in cents.
      */
     amount: number;
     /**
-     * The amount of the payment that is available to be captured.
+     * The amount that can still be captured.
      */
     amount_capturable: number;
     /**
-     * The amount of the payment that has been received (captured).
+     * The amount collected.
      */
     amount_received: number;
     /**
-     * The amount of the payment that has been refunded.
+     * The amount refunded.
      */
     amount_refunded: number;
+    /**
+     * The fees on the payment, in cents. Each is `null` until it's known.
+     */
+    fees: {
+        /**
+         * The interchange fee set by the card network.
+         */
+        interchange: number | null;
+        /**
+         * The fee for a chargeback on the payment.
+         */
+        chargeback: number | null;
+        /**
+         * The platform fee.
+         */
+        platform: number | null;
+        /**
+         * The total of the payment's fees.
+         */
+        total: number | null;
+    };
     /**
      * When to capture the payment.
      */
     capture_method: "automatic" | "manual";
     /**
-     * Expandable. The customer associated with the payment.
+     * Expandable. The payment's customer.
      */
     customer: (string | Customer) | null;
     /**
-     * A description of the payment’s purpose.
+     * What the payment is for.
      */
     description: string | null;
     metadata: Metadata;
     /**
-     * For `failed` payments. Contains information about the failure that occurred.
+     * Why a `failed` payment failed.
      */
     payment_error: {
         /**
-         * The error message. This message can be shown to the customer.
+         * A message about the failure that's safe to show the customer.
          */
         message: string | null;
         /**
@@ -768,11 +841,11 @@ export type Payment = {
          */
         param: string | null;
         /**
-         * The decline code from the issuer.
+         * Why the payment was declined, as a [decline code](/api/decline-codes).
          */
         code: PaymentDeclineCode | null;
         /**
-         * The decline code from the payment network.
+         * The decline code from the card network.
          */
         network_decline_code: string | null;
     } | null;
@@ -797,6 +870,31 @@ export type Payment = {
      * Expandable. The invoice this payment was created from.
      */
     invoice: (string | Invoice) | null;
+    /**
+     * The [mandate](/api/mandates) a bank account debit was made under.
+     */
+    mandate: string | null;
+    /**
+     * Whether the payment was merchant-initiated, without the customer present.
+     */
+    off_session: boolean | null;
+    /**
+     * Whether the merchant-initiated payment is one in a series charged on a fixed schedule, such as a subscription renewal.
+     */
+    recurring: boolean | null;
+    /**
+     * Present when the customer's bank returned the debit. A debit returned after it succeeded keeps its status and gets a `lost` [dispute](/api/disputes).
+     */
+    ach_return: {
+        /**
+         * The Nacha return code, such as `R01`.
+         */
+        return_code: string | null;
+        /**
+         * When the debit was returned.
+         */
+        returned_at: number;
+    } | null;
 };
 export type PaymentDeclineCode =
     | "authentication_required"
@@ -839,7 +937,7 @@ export type PaymentDeclineCode =
     | "withdrawal_count_limit_exceeded";
 export type PaymentMethod = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "payment_method";
     /**
@@ -847,31 +945,32 @@ export type PaymentMethod = {
      */
     id: string;
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * Whether the payment method can be used for new payments. Has a value of `false` if the payment method has been deactivated or if it was created without `setup_future_usage`.
+     * Whether the payment method is saved for future payments.
      */
     active: boolean;
+    allow_redisplay: PaymentMethodAllowRedisplay;
     /**
-     * Billing information for the payment method.
+     * Billing details for the payment method.
      */
     billing_details: {
         /**
-         * The cardholder’s billing address.
+         * The billing address.
          */
         address: {
             /**
-             * The address city.
+             * The city.
              */
             city: string | null;
             /**
-             * The address country.
+             * The country.
              */
             country: CountryCode | null;
             /**
@@ -879,51 +978,52 @@ export type PaymentMethod = {
              */
             line1: string | null;
             /**
-             * The second line of the address (e.g. unit or floor number).
+             * The second line of the address, such as a unit or floor.
              */
             line2: string | null;
             /**
-             * The address postal code.
+             * The postal or ZIP code.
              */
             postal_code: string | null;
             /**
-             * The address state.
+             * The state or province.
              */
             state: string | null;
         };
         /**
-         * The cardholder’s name.
+         * The billing name.
          */
         name: string | null;
         /**
-         * The cardholder’s email address.
+         * The billing email address.
          */
         email: string | null;
-        /**
-         * The cardholder’s phone number.
-         */
-        phone: string | null;
     };
     /**
-     * The payment method’s card details.
+     * Present when `type` is `apple_pay`.
+     */
+    apple_pay: Record<PropertyKey, never> | null;
+    /**
+     * The card, when `type` is `card`.
      */
     card: Card | null;
     /**
-     * The payment method’s US bank account details.
+     * The bank account, when `type` is `us_bank_account`.
      */
     us_bank_account: UsBankAccount | null;
     /**
-     * The type of the payment method.
+     * The type of payment method.
      */
-    type: "card" | "us_bank_account";
+    type: "card" | "us_bank_account" | "apple_pay";
     /**
-     * Expandable. The customer this payment method is attached to.
+     * Expandable. The customer the payment method belongs to.
      */
     customer: (string | Customer) | null;
 };
+export type PaymentMethodAllowRedisplay = "always" | "limited";
 export type Card = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "card";
     /**
@@ -931,66 +1031,70 @@ export type Card = {
      */
     id: string;
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * The first 6 to 8 digits of the card number
+     * The first 6 to 8 digits of the card number.
      */
     bin: string;
     /**
-     * The card brand, e.g. Visa, Mastercard, etc.
+     * The card brand, such as Visa or Mastercard.
      */
     brand: string;
     /**
-     * Card verification check statuses
+     * Results of the address and CVC checks.
      */
     checks: {
         /**
-         * The AVS status for the street address number
+         * The street address check.
          */
         address_line_1: ("pass" | "fail" | "unavailable" | "unchecked") | null;
         /**
-         * The AVS status for the postal code
+         * The postal code check.
          */
         address_postal_code: ("pass" | "fail" | "unavailable" | "unchecked") | null;
         /**
-         * The CVC verification status
+         * The CVC check.
          */
         cvc: (("pass" | "fail" | "unavailable" | "unchecked") | null) | null;
     };
     /**
-     * The card country
+     * The country that issued the card.
      */
     country: string | null;
     /**
-     * The card expiration month
+     * The expiration month.
      */
     exp_month: number;
     /**
-     * The card expiration year
+     * The expiration year.
      */
     exp_year: number;
     /**
-     * The card funding source
+     * Identifies the card number. The same card has the same fingerprint.
+     */
+    fingerprint: string | null;
+    /**
+     * The card's funding type.
      */
     funding: "credit" | "debit" | "prepaid" | "unknown";
     /**
-     * The card issuer, e.g. Chase Bank, Wells Fargo, etc.
+     * The bank that issued the card.
      */
     issuer: string | null;
     /**
-     * The last 4 digits of the card number
+     * The last 4 digits of the card number.
      */
     last4: string;
 };
 export type UsBankAccount = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "us_bank_account";
     /**
@@ -998,7 +1102,7 @@ export type UsBankAccount = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
@@ -1006,26 +1110,34 @@ export type UsBankAccount = {
      */
     account_type: "checking" | "savings";
     /**
+     * Whether the account belongs to a person or a business.
+     */
+    account_holder_type: "individual" | "company";
+    /**
      * The name of the bank.
      */
     bank_name: string | null;
+    /**
+     * Identifies the routing and account number. The same bank account has the same fingerprint.
+     */
+    fingerprint: string | null;
     /**
      * The last 4 digits of the account number.
      */
     last4: string;
     /**
-     * The 9-digit ACH routing number.
+     * The 9-digit routing number.
      */
     routing_number: string;
 };
 export type PaymentStatus = "requires_capture" | "processing" | "canceled" | "succeeded" | "failed";
 export type Dispute = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "dispute";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -1033,46 +1145,53 @@ export type Dispute = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     status: DisputeStatus;
     /**
-     * The disputed amount.
+     * Whether you accepted the loss. An accepted dispute takes no evidence, and accepting doesn't change `status`.
+     */
+    loss_accepted: boolean;
+    /**
+     * The disputed amount, in cents.
      */
     amount: number;
     reason: DisputeReason;
     /**
-     * Expandable. The payment that is disputed. `null` only if the dispute was expanded from a payment object.
+     * Expandable. The disputed payment.
      */
     payment: (string | Payment) | null;
+    /**
+     * Evidence you submit to contest the dispute.
+     */
     evidence: {
         /**
-         * Server or user activity logs demonstrating customer access or download of the purchased digital service or product. Include IP addresses, timestamps, and detailed recorded activity.
+         * Activity logs showing the customer accessed or downloaded the digital product or service.
          */
         access_activity_log: string | null;
         /**
-         * The billing address provided by the customer.
+         * The customer's billing address.
          */
         billing_address: string | null;
         /**
-         * Expandable. Your subscription cancellation policy, as presented to the customer.
+         * Expandable. Your cancellation policy, as shown to the customer.
          */
         cancellation_policy: (string | File) | null;
         /**
-         * Explanation of how and when the customer was shown your refund or cancellation policy before purchase.
+         * How and when the customer was shown your cancellation policy.
          */
         cancellation_policy_disclosure: string | null;
         /**
-         * Justification for why the customer's subscription was not canceled.
+         * Why the customer's subscription wasn't canceled.
          */
         cancellation_rebuttal: string | null;
         /**
-         * Expandable. Relevant communication with the customer, such as emails proving product receipt, usage, or satisfaction.
+         * Expandable. Communication with the customer, such as emails showing they received or used the product.
          */
         customer_communication: (string | File) | null;
         /**
-         * The customer's email address.
+         * The customer's email.
          */
         customer_email: string | null;
         /**
@@ -1080,37 +1199,37 @@ export type Dispute = {
          */
         customer_name: string | null;
         /**
-         * The IP address used by the customer during the purchase.
+         * The customer's IP address at purchase.
          */
         customer_purchase_ip: string | null;
         /**
-         * Expandable. Document or contract displaying the customer's signature.
+         * Expandable. A document or contract the customer signed.
          */
         customer_signature: (string | File) | null;
         /**
-         * Expandable. Documentation uniquely identifying the prior charge, such as a receipt or shipping label. Pair with a similar document from the disputed payment to prove that transactions are separate.
+         * Expandable. A document identifying the earlier charge, such as a receipt or shipping label.
          */
         duplicate_charge_documentation: (string | File) | null;
         /**
-         * Explanation of the differences between the disputed charge and the apparent duplicate prior charge.
+         * How the disputed charge differs from the earlier one.
          */
         duplicate_charge_explanation: string | null;
         /**
-         * The payment ID for the prior charge that appears to be a duplicate of the disputed charge.
+         * Expandable. The earlier payment the disputed charge appears to duplicate.
          */
         duplicate_payment: (string | Payment) | null;
         /**
-         * Category of product or service purchased.
+         * The kind of product or service sold.
          */
         product_category:
             | (("physical" | "digital" | "offline_service" | "event" | "booking") | string)
             | null;
         /**
-         * Description of the product or service sold.
+         * The product or service sold.
          */
         product_description: string | null;
         /**
-         * Expandable. Receipt or message sent to the customer notifying them of the charge.
+         * Expandable. The receipt sent to the customer.
          */
         receipt: (string | File) | null;
         /**
@@ -1118,83 +1237,102 @@ export type Dispute = {
          */
         refund_policy: (string | File) | null;
         /**
-         * Documentation showing the customer was presented with your refund policy before purchase.
+         * How and when the customer was shown your refund policy.
          */
         refund_policy_disclosure: string | null;
         /**
-         * Justification for why the customer is not entitled to a refund.
+         * Why the customer isn't owed a refund.
          */
         refund_refusal_explanation: string | null;
         /**
-         * Date the customer received or began receiving the purchased service, in a clear human-readable format.
+         * When the customer received or started receiving the service.
          */
         service_date: string | null;
         /**
-         * Expandable. Proof of service provided to the customer, such as a signed contract or work order.
+         * Expandable. Proof the service was provided, such as a signed contract or work order.
          */
         service_documentation: (string | File) | null;
         /**
-         * The address to which a physical product was shipped. Include complete address information when possible.
+         * The address the product was shipped to.
          */
         shipping_address: string | null;
         /**
-         * The delivery service(s) used to ship the physical product. Separate multiple carriers with commas.
+         * The carriers that shipped the product, separated by commas.
          */
         shipping_carrier: string | null;
         /**
-         * Date the physical product began its route to the shipping address, in a clear human-readable format.
+         * When the product shipped.
          */
         shipping_date: string | null;
         /**
-         * Expandable. Proof of product shipment to the customer's provided address, such as a shipment receipt or shipping label. Should show the full shipping address if possible.
+         * Expandable. Proof the product shipped to the customer's address, such as a shipping label.
          */
         shipping_documentation: (string | File) | null;
         /**
-         * Tracking number(s) for the physical product from the delivery service. Separate multiple numbers with commas.
+         * The shipment's tracking numbers, separated by commas.
          */
         shipping_tracking_number: string | null;
         /**
-         * Expandable. Your terms and conditions, as presented to the customer.
+         * Expandable. Your terms and conditions, as shown to the customer.
          */
         terms_and_conditions: (string | File) | null;
         /**
-         * Expandable. Any additional evidence or statements.
+         * Expandable. Any other evidence.
          */
         uncategorized_file: (string | File) | null;
         /**
-         * Any additional evidence or statements in text form.
+         * Any other evidence, as text.
          */
         uncategorized_text: string | null;
         /**
-         * The reason you should win this dispute.
+         * Why you should win the dispute.
          */
         win_reason: (("withdrawn" | "refunded" | "not_fraudulent") | string) | null;
     };
+    /**
+     * When evidence is due and when it was submitted.
+     */
     evidence_details: {
         /**
-         * The deadline by which you must respond to the dispute.
+         * When your response is due.
          */
         due_by: number;
         /**
-         * The date the dispute was submitted.
+         * When the evidence was submitted.
          */
         submitted_at: number | null;
     };
+    /**
+     * Details for a card dispute or a returned bank debit.
+     */
     payment_method_details: {
+        /**
+         * `us_bank_account` for a bank debit returned after it succeeded. These disputes are created `lost` and take no evidence.
+         */
+        type: "card" | "us_bank_account";
+        /**
+         * The card dispute, when `type` is `card`.
+         */
         card: {
             /**
-             * Whether the dispute is an inquiry (retrieval) or a chargeback.
+             * Whether the dispute is an inquiry or a chargeback.
              */
             case_type: "chargeback" | "inquiry";
             /**
              * The reason code from the card network.
              */
             network_reason_code: string | null;
-        };
+        } | null;
+        /**
+         * The returned debit, when `type` is `us_bank_account`.
+         */
+        us_bank_account: {
+            /**
+             * The Nacha return code, such as `R10`.
+             */
+            return_code: string | null;
+        } | null;
     };
-    /**
-     * Metadata about the dispute.
-     */
     metadata: Metadata;
 };
 export type DisputeStatus = "needs_response" | "under_review" | "won" | "lost";
@@ -1210,22 +1348,23 @@ export type DisputeReason =
     | "incorrect_amount"
     | "late_presentment"
     | "paid_by_other_means"
-    | "general";
+    | "general"
+    | "insufficient_funds";
 export type File = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "file";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
-    live: boolean;
+    live: boolean | null;
     /**
      * Unique identifier for the object.
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
@@ -1233,7 +1372,7 @@ export type File = {
      */
     name: string;
     /**
-     * The file’s intented use.
+     * The file's intended use.
      */
     purpose: FilePurpose;
     /**
@@ -1244,11 +1383,11 @@ export type File = {
 export type FilePurpose = "dispute_evidence" | "invoice_attachment" | "product_image";
 export type Invoice = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "invoice";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -1256,11 +1395,11 @@ export type Invoice = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
+     * When the object was last updated, in milliseconds since the Unix epoch.
      */
     updated_at: number;
     /**
@@ -1281,30 +1420,42 @@ export type Invoice = {
      */
     line_items: LineItem[] | null;
     /**
+     * Expandable. Discounts applied to the invoice as a whole.
+     */
+    discounts: AppliedDiscount[] | null;
+    /**
      * The invoice number.
      */
     number: string;
-    shipping_details: {
-        /**
-         * Recipient's name.
-         */
-        name: string | null;
-        /**
-         * Recipient's phone number.
-         */
-        phone: string | null;
-        /**
-         * Shipping address for the invoice.
-         */
-        address: Address;
-    };
+    /**
+     * Where the invoice's order ships.
+     */
+    shipping_details: ShippingDetails;
     status: InvoiceStatus;
+    collection_method: InvoiceCollectionMethod;
+    /**
+     * The subscription this invoice bills, if any.
+     */
+    subscription: string | null;
+    billing_reason: InvoiceBillingReason;
+    /**
+     * The saved payment method charged when the invoice is collected automatically. When null, the customer's `default_payment_method` is charged.
+     */
+    default_payment_method: string | null;
+    /**
+     * The number of automatic payment attempts made on the invoice.
+     */
+    attempt_count: number;
+    /**
+     * When the next automatic payment attempt will run, as a Unix timestamp in milliseconds. Null when none is scheduled.
+     */
+    next_attempt_at: number | null;
     /**
      * The due date for the invoice as a Unix timestamp in milliseconds.
      */
     due_at: number | null;
     /**
-     * The number of days until the invoice is due. When the invoice is finalized, this will be used to calculate the due_at if set.
+     * The number of days after finalization that the invoice is due.
      */
     days_until_due: number | null;
     /**
@@ -1313,12 +1464,13 @@ export type Invoice = {
     default_taxes:
         | {
               /**
-               * The tax percentage out of 100.
+               * The tax rate as a percentage.
+               * @min 0
                * @max 100
                */
               percentage: number;
               /**
-               * The display name for the tax (e.g., 'CA Sales Tax').
+               * The tax's name, such as "CA Sales Tax".
                */
               display_name: string;
           }[]
@@ -1336,13 +1488,22 @@ export type Invoice = {
      */
     total: number;
     /**
-     * The amount owed on the invoice, net of any issued credit notes. Set when the invoice is finalized and does not decrease as payments are made; use `amount_paid` to track payments.
+     * What the invoice bills: `total` less `balance_applied` and credit notes' `pre_payment_amount`.
      */
     amount_billed: number;
     /**
-     * The amount that has been paid on this invoice.
+     * How much of the customer's balance the invoice applied when it was finalized. Negative when it collects what the customer owed.
+     */
+    balance_applied: number;
+    /**
+     * The amount succeeded payments received. A bank debit counts once it settles.
      */
     amount_paid: number;
+    /**
+     * What's left to pay: `amount_billed` less succeeded and processing payments. `0` unless the invoice is `draft` or `open`.
+     * @min 0
+     */
+    amount_remaining: number;
     /**
      * The external system record linked to this invoice, if any.
      */
@@ -1356,7 +1517,7 @@ export type Invoice = {
      */
     credit_notes: (CreditNote[] | null) | null;
     /**
-     * Internal memo for the invoice.
+     * A memo displayed on the invoice.
      */
     memo: string | null;
     /**
@@ -1364,23 +1525,23 @@ export type Invoice = {
      */
     footer: string | null;
     /**
-     * Additional customer-visible fields to include on the invoice.
+     * Label-value pairs displayed on the invoice.
      */
     custom_fields: {
         [key: string]: any;
     } | null;
     /**
-     * A link to a payment page for this invoice.
+     * The URL of the hosted payment page for this invoice.
      */
-    payment_link: string | null;
+    payment_url: string | null;
 };
 export type LineItem = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "line_item";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -1388,69 +1549,95 @@ export type LineItem = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
+     * When the object was last updated, in milliseconds since the Unix epoch.
      */
     updated_at: number;
     type: LineItemType;
     /**
-     * The quantity of this product being purchased.
+     * The quantity of the line item.
      */
     quantity: number;
     /**
-     * The display name for this line item when not backed by a catalog price.
+     * The name of a line item without a product.
      */
     name: string | null;
     /**
-     * Optional descriptive text for this line item.
+     * The line item's description.
      */
     description: string | null;
     /**
-     * The unit amount in cents for this line item when it is not backed by a catalog price.
+     * The unit amount in cents when the line item was created.
      */
     unit_amount: number | null;
     /**
-     * Expandable. The catalog price backing this line item, if any.
+     * Expandable. The price of a `catalog` line item.
      */
     price: (string | Price) | null;
     /**
-     * Expandable. The discounts applied to this line item.
+     * Expandable. The product this line item bills, if any.
      */
-    discounts: Discount[] | null;
+    product: (string | Product) | null;
+    /**
+     * Expandable. Discounts on this line item only.
+     */
+    discounts: AppliedDiscount[] | null;
     /**
      * The taxes applied to this line item.
      */
     taxes: {
         /**
-         * The tax percentage out of 100.
+         * The tax rate as a percentage.
+         * @min 0
          * @max 100
          */
         percentage: number;
         /**
-         * The display name for the tax (e.g., 'CA Sales Tax').
+         * The tax's name, such as "CA Sales Tax".
          */
         display_name: string;
     }[];
     /**
-     * The subtotal amount in cents after discounts.
+     * The tax charged on this line item, per tax, including the invoice's default taxes.
+     */
+    tax_amounts: TaxAmount[];
+    /**
+     * The amount after discounts, before tax, in cents.
      */
     subtotal: number;
     /**
-     * The total amount in cents after applying discounts and taxes.
+     * The amount after discounts and tax, in cents.
      */
     total: number;
+    /**
+     * The period a subscription line item bills for.
+     */
+    period: {
+        /**
+         * Start of the billed period, as a Unix timestamp in milliseconds.
+         */
+        start: number;
+        /**
+         * End of the billed period, as a Unix timestamp in milliseconds.
+         */
+        end: number;
+    } | null;
+    /**
+     * The subscription item this line item bills, if any.
+     */
+    subscription_item: string | null;
 };
 export type LineItemType = "custom" | "catalog";
 export type Price = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "price";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -1458,11 +1645,11 @@ export type Price = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
+     * When the object was last updated, in milliseconds since the Unix epoch.
      */
     updated_at: number;
     /**
@@ -1470,7 +1657,7 @@ export type Price = {
      */
     deleted: boolean;
     /**
-     * The product that this price is attached to.
+     * Expandable. The product this price is for.
      */
     product: string | Product;
     /**
@@ -1478,26 +1665,31 @@ export type Price = {
      */
     active: boolean;
     /**
-     * A short description of the price for internal use. Price descriptions are not shown to customers.
+     * An internal name for the price.
      */
-    description: string | null;
+    name: string | null;
     /**
-     * The price in cents
+     * The amount in cents.
+     * @min 0
      */
     amount: number;
     /**
-     * The price type.
+     * `one_time` for a single purchase, or `recurring` for a subscription.
      */
-    type: "one_time";
+    type: "one_time" | "recurring";
+    /**
+     * The billing period of a `recurring` price.
+     */
+    recurring: PriceRecurring | null;
     metadata: Metadata;
 };
 export type Product = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "product";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -1505,11 +1697,11 @@ export type Product = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
+     * When the object was last updated, in milliseconds since the Unix epoch.
      */
     updated_at: number;
     /**
@@ -1521,34 +1713,73 @@ export type Product = {
      */
     name: string;
     /**
-     * An optional description of the product.
+     * The product's description.
      */
     description: string | null;
+    /**
+     * The product's stock keeping unit (SKU).
+     */
+    sku: string | null;
+    attributes: ProductAttributes;
     /**
      * Whether the product can be used for new purchases.
      */
     active: boolean;
     /**
-     * Expandable. The default price for this product.
+     * The Shopify product variant this product syncs from. While the store is connected, only the product's `metadata` can be updated.
+     */
+    source: {
+        type: "shopify";
+        /**
+         * The Shopify product variant ID.
+         */
+        external_id: string;
+        /**
+         * The Shopify product ID.
+         */
+        parent_external_id: string;
+        /**
+         * The Shopify store's domain.
+         */
+        store_domain: string;
+        /**
+         * Whether the store is connected to Bias.
+         */
+        connected: boolean;
+    } | null;
+    /**
+     * Expandable. The price the dashboard shows for this product. The first active price added becomes the default.
      */
     default_price: (string | Price) | null;
     /**
-     * Expandable. All prices for this product.
+     * Expandable. The prices available for this product.
      */
     prices: (Price[] | null) | null;
     /**
-     * Visual media representing the product.
+     * Images of this product.
      */
     images: File[] | null;
     metadata: Metadata;
 };
-export type Discount = {
+export type ProductAttributes = {
+    [key: string]: any;
+};
+export type PriceRecurring = {
+    interval: RecurringInterval;
     /**
-     * Literal representing the object’s type.
+     * The number of intervals in each billing period. For example, `interval: month` with `interval_count: 3` bills every three months.
+     * @min 1
      */
-    object: "discount";
+    interval_count: number;
+};
+export type RecurringInterval = "day" | "week" | "month" | "year";
+export type AppliedDiscount = {
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * The object's type.
+     */
+    object: "applied_discount";
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -1556,11 +1787,57 @@ export type Discount = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
+     * Expandable. The discount this was applied from.
+     */
+    discount: (string | Discount) | null;
+    /**
+     * The code the customer entered, or `null` when it was applied without one.
+     */
+    code: string | null;
+    /**
+     * What the discount applies to. Only discounts from a connected Shopify store apply to `shipping`.
+     */
+    target: "line_items" | "shipping";
+    /**
+     * Expandable. The customer the discount was applied for.
+     */
+    customer: (string | Customer) | null;
+    /**
+     * The discount's name when it was applied.
+     */
+    name: string;
+    /**
+     * The amount off in cents when the discount was applied.
+     */
+    amount_off: number | null;
+    /**
+     * The percentage off when the discount was applied.
+     */
+    percent_off: number | null;
+};
+export type Discount = {
+    /**
+     * The object's type.
+     */
+    object: "discount";
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
+    live: boolean;
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * When the object was created, in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * When the object was last updated, in milliseconds since the Unix epoch.
      */
     updated_at: number;
     /**
@@ -1568,35 +1845,88 @@ export type Discount = {
      */
     deleted: boolean;
     /**
-     * The discount’s name as shown to customers.
+     * The discount's name as shown to customers.
      */
     name: string;
     /**
-     * The flat rate discount amount in cents
+     * The code customers enter to redeem the discount. Case insensitive.
+     */
+    code: string | null;
+    /**
+     * Whether customers can redeem the code.
+     */
+    active: boolean;
+    /**
+     * The amount off, in cents.
      */
     amount_off: number | null;
     /**
-     * The percentage discount amount (e.g. 15 for 15%)
+     * The percentage off, such as `15` for 15%.
      */
     percent_off: number | null;
     /**
-     * Customer-redeemable code that can be used to apply this coupon to an order.
+     * When the code expires, in milliseconds since the Unix epoch.
      */
-    promotion_code: string | null;
+    expires_at: number | null;
     /**
-     * Expandable. The products this discount applies to. When null, applies to all products.
+     * How many times the code can be redeemed.
+     */
+    max_redemptions: number | null;
+    /**
+     * How many times the code has been redeemed.
+     * @min 0
+     */
+    times_redeemed: number;
+    /**
+     * The smallest order, before discounts, the code applies to, in cents.
+     */
+    minimum_amount: number | null;
+    /**
+     * Whether the code works only on a customer's first purchase.
+     */
+    first_purchase_only: boolean;
+    /**
+     * Whether each customer can redeem the code only once.
+     */
+    once_per_customer: boolean;
+    /**
+     * Expandable. The products the discount applies to, or an empty list for all products.
      */
     applies_to: (Product[] | null) | null;
     metadata: Metadata;
 };
+export type TaxAmount = {
+    /**
+     * The tax charged, in cents.
+     */
+    amount: number;
+    /**
+     * The amount taxed, in cents.
+     */
+    taxable_amount: number;
+    /**
+     * The tax's name.
+     */
+    display_name: string;
+    /**
+     * The tax rate as a percentage, or `null` for a tax without a rate.
+     */
+    percentage: number | null;
+};
 export type InvoiceStatus = "draft" | "open" | "paid" | "uncollectible" | "void";
+export type InvoiceCollectionMethod = "charge_automatically" | "send_invoice";
+export type InvoiceBillingReason =
+    | "manual"
+    | "subscription_create"
+    | "subscription_cycle"
+    | "subscription_update";
 export type CreditNote = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "credit_note";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -1604,44 +1934,75 @@ export type CreditNote = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * Time at which the object was last updated. Measured in milliseconds since the Unix epoch.
+     * When the object was last updated, in milliseconds since the Unix epoch.
      */
     updated_at: number;
     /**
      * Expandable. The invoice this credit note credits.
      */
     invoice: string | Invoice;
+    /**
+     * Expandable. The customer of the credited invoice.
+     */
+    customer: string | Customer;
     status: CreditNoteStatus;
+    reason: CreditNoteReason;
     /**
      * Expandable. The line items included in this credit note.
      */
     line_items: CreditNoteLineItem[] | null;
     /**
-     * The sum of the credit note line item pre-tax amounts.
+     * The sum of the line items' subtotals, before tax.
      */
     subtotal: number;
     /**
-     * The total amount of taxes on the credit note.
+     * The tax credited.
      */
     tax_total: number;
     /**
-     * The total amount credited to the invoice, including taxes.
+     * The total credited, including taxes. Sum of `pre_payment_amount`, `refund_amount`, `credit_amount` and `out_of_band_amount`.
      */
     total: number;
     /**
-     * An optional memo describing the credit note.
+     * The part that lowers what's owed on the invoice.
+     */
+    pre_payment_amount: number;
+    /**
+     * The part refunded to the invoice's payments.
+     */
+    refund_amount: number;
+    /**
+     * The part added to the customer's balance.
+     */
+    credit_amount: number;
+    /**
+     * The part settled outside Bias.
+     */
+    out_of_band_amount: number;
+    /**
+     * The refunds that settle `refund_amount`.
+     */
+    refunds: CreditNoteRefund[];
+    /**
+     * A memo shown in the credit note email.
      */
     memo: string | null;
     metadata: Metadata;
 };
 export type CreditNoteStatus = "issued" | "void";
+export type CreditNoteReason =
+    | "proration"
+    | "duplicate"
+    | "order_change"
+    | "product_unsatisfactory"
+    | "other";
 export type CreditNoteLineItem = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "credit_note_line_item";
     /**
@@ -1649,52 +2010,208 @@ export type CreditNoteLineItem = {
      */
     id: string;
     /**
-     * The display name for this credit note line item.
+     * The line's display name.
      */
     name: string;
     /**
-     * Optional descriptive text for this credit note line item.
+     * The line's description.
      */
     description: string | null;
     /**
-     * The pre-tax unit amount in cents being credited. Always positive.
+     * The unit amount credited in cents, before tax.
      */
     unit_amount: number;
     /**
-     * The quantity being credited.
+     * The quantity credited.
      */
     quantity: number;
     /**
-     * The taxes applied to this credit note line item.
+     * The tax rates applied to the line.
      */
     taxes: {
         /**
-         * The tax percentage out of 100.
+         * The tax rate as a percentage.
+         * @min 0
          * @max 100
          */
         percentage: number;
         /**
-         * The display name for the tax (e.g., 'CA Sales Tax').
+         * The tax's name, such as "CA Sales Tax".
          */
         display_name: string;
     }[];
     /**
-     * The pre-tax subtotal in cents (unit_amount × quantity).
+     * The tax credited on the line.
+     */
+    tax_amounts: TaxAmount[];
+    /**
+     * The invoice line item this line credits, if any.
+     */
+    line_item: string | null;
+    /**
+     * The period of service the line credits, if any.
+     */
+    period: {
+        /**
+         * Start of the credited period, as a Unix timestamp in milliseconds.
+         */
+        start: number;
+        /**
+         * End of the credited period, as a Unix timestamp in milliseconds.
+         */
+        end: number;
+    } | null;
+    /**
+     * `unit_amount` × `quantity`, before tax.
      */
     subtotal: number;
     /**
-     * The total in cents after applying taxes.
+     * The line's total in cents, with tax.
      */
     total: number;
 };
-export type SessionMode = "payment" | "setup";
+export type CreditNoteRefund = {
+    /**
+     * The refund the credit was paid out with.
+     */
+    refund: string;
+    /**
+     * The amount refunded, in cents.
+     */
+    amount: number;
+};
+export type SessionMode = "payment" | "setup" | "subscription";
 export type SessionStatus = "open" | "expired" | "complete";
 export type SessionSubmitLabel = "auto" | "book" | "donate" | "pay" | "subscribe";
+export type InvalidRequestError = {
+    /**
+     * The object's type.
+     */
+    object: "error";
+    /**
+     * Details about the error.
+     */
+    error: {
+        type: "invalid_request_error";
+        /**
+         * `true` for a live request, `false` for a sandbox request, or `null` if the request wasn't authenticated as a merchant.
+         */
+        live: boolean | null;
+        /**
+         * A code for errors an integration can handle.
+         */
+        code:
+            | (
+                  | "already_expired"
+                  | "decryption_failed"
+                  | "amount_exceeds_available"
+                  | "amount_mismatch"
+                  | "customer_mismatch"
+                  | "checkout_totals_changed"
+                  | "unsupported_currency"
+                  | "invoice_mismatch"
+                  | "invalid_code"
+                  | "expired"
+                  | "exhausted"
+                  | "feature_unavailable"
+                  | "minimum_not_met"
+                  | "already_used"
+                  | "incorrect_http_method"
+                  | "invalid_api_key"
+                  | "invalid_authorization_scheme"
+                  | "invalid_parameters"
+                  | "invoice_not_sendable"
+                  | "invoice_not_payable"
+                  | "malformed_request"
+                  | "resource_deactivated"
+                  | "resource_immutable"
+                  | "resource_in_use"
+                  | "resource_missing"
+                  | "resource_unassignable"
+                  | "session_closed"
+                  | "suspicious_request"
+                  | "uncancelable_payment"
+                  | "uncapturable_payment"
+                  | "unrefundable_payment"
+                  | "payment_method_unavailable"
+                  | "mandate_required"
+                  | "off_session_unavailable"
+                  | "no_upcoming_invoice"
+                  | "url_invalid"
+                  | "wrong_file_purpose"
+              )
+            | null;
+        /**
+         * A message about the error, written for developers.
+         */
+        message: string;
+        /**
+         * A message about the error that's safe to show to the customer.
+         */
+        customer_message: string | null;
+        /**
+         * The request parameter the error relates to.
+         */
+        param: string | null;
+    };
+};
+export type RateLimitError = {
+    /**
+     * The object's type.
+     */
+    object: "error";
+    /**
+     * Details about the error.
+     */
+    error: {
+        type: "rate_limit_error";
+        /**
+         * `true` for a live request, `false` for a sandbox request, or `null` if the request wasn't authenticated as a merchant.
+         */
+        live: boolean | null;
+        code: null;
+        /**
+         * A message about the error, written for developers.
+         */
+        message: string;
+        /**
+         * A message about the error that's safe to show to the customer.
+         */
+        customer_message: string | null;
+        param: null;
+    };
+};
+export type ServerError = {
+    /**
+     * The object's type.
+     */
+    object: "error";
+    /**
+     * Details about the error.
+     */
+    error: {
+        type: "server_error";
+        /**
+         * `true` for a live request, `false` for a sandbox request, or `null` if the request wasn't authenticated as a merchant.
+         */
+        live: boolean | null;
+        code: null;
+        /**
+         * A message about the error, written for developers.
+         */
+        message: string;
+        /**
+         * A message about the error that's safe to show to the customer.
+         */
+        customer_message: string | null;
+        param: null;
+    };
+};
 export type CheckoutSessionFilters = {
     /**
-     * Filter by the checkout session's amount.
+     * Filter by the checkout session's subtotal.
      */
-    amount?:
+    subtotal?:
         | number
         | NumberFilter
         | {
@@ -1705,9 +2222,9 @@ export type CheckoutSessionFilters = {
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
      * Filter by the customer's ID.
@@ -1730,6 +2247,48 @@ export type CheckoutSessionFilters = {
                   exists?: boolean;
               }[];
           };
+    /**
+     * Filter by the checkout session's status.
+     */
+    status?:
+        | SessionStatus
+        | {
+              eq?: SessionStatus;
+              not_eq?: SessionStatus;
+              in?: SessionStatus[];
+              not_in?: SessionStatus[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: SessionStatus;
+                  not_eq?: SessionStatus;
+                  in?: SessionStatus[];
+                  not_in?: SessionStatus[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by the checkout session's mode.
+     */
+    mode?:
+        | SessionMode
+        | {
+              eq?: SessionMode;
+              not_eq?: SessionMode;
+              in?: SessionMode[];
+              not_in?: SessionMode[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: SessionMode;
+                  not_eq?: SessionMode;
+                  in?: SessionMode[];
+                  not_in?: SessionMode[];
+                  exists?: boolean;
+              }[];
+          };
 };
 export type NumberFilter = {
     eq?: number;
@@ -1739,37 +2298,198 @@ export type NumberFilter = {
     lte?: number;
     exists?: boolean;
 };
+export type TimestampFilter = {
+    /**
+     * @min -8640000000000000
+     * @max 8640000000000000
+     */
+    eq?: number;
+    /**
+     * @min -8640000000000000
+     * @max 8640000000000000
+     */
+    gt?: number;
+    /**
+     * @min -8640000000000000
+     * @max 8640000000000000
+     */
+    gte?: number;
+    /**
+     * @min -8640000000000000
+     * @max 8640000000000000
+     */
+    lt?: number;
+    /**
+     * @min -8640000000000000
+     * @max 8640000000000000
+     */
+    lte?: number;
+    exists?: boolean;
+};
+export type LineItemPriceData = {
+    /**
+     * The ID of the [product](/api/products) to bill at `unit_amount`. Exactly one of `product` or `name` is required.
+     */
+    product?: string | null;
+    /**
+     * The name of a line item without a product.
+     */
+    name?: string | null;
+    /**
+     * The line item's description.
+     */
+    description?: string | null;
+    /**
+     * The unit amount in cents.
+     * @min 0
+     * @max 2147483647
+     */
+    unit_amount: number;
+};
+export type DiscountInput = {
+    /**
+     * The ID of the discount to apply.
+     */
+    discount?: string;
+    /**
+     * A discount code to redeem. Case insensitive.
+     */
+    code?: string;
+};
+export type ShippingAddressCollectionInput =
+    | boolean
+    | {
+          allowed_countries?: CountryCode[];
+      };
+export type BillingDetailsCollectionInput =
+    | boolean
+    | {
+          /**
+           * Whether checkout collects the billing name.
+           */
+          name?: boolean;
+          /**
+           * Whether checkout collects the full billing address. Card payments collect the billing country and postal code either way.
+           */
+          address?: boolean;
+      };
 export type MetadataInput = {
     [key: string]: any;
 };
 export type IdempotencyError = {
+    /**
+     * The object's type.
+     */
     object: "error";
+    /**
+     * Details about the error.
+     */
     error: {
         type: "idempotency_error";
+        /**
+         * `true` for a live request, `false` for a sandbox request, or `null` if the request wasn't authenticated as a merchant.
+         */
         live: boolean | null;
-        code: null;
+        code: IdempotencyErrorCode | null;
+        /**
+         * A message about the error, written for developers.
+         */
         message: string;
+        /**
+         * A message about the error that's safe to show to the customer.
+         */
+        customer_message: string | null;
         param: null;
     };
 };
+export type IdempotencyErrorCode =
+    | "idempotency_key_in_use"
+    | "idempotency_params_mismatch"
+    | "idempotency_outcome_unknown";
+export type CreditNoteLineItemCreate =
+    | {
+          /**
+           * The line's display name.
+           */
+          name: string;
+          /**
+           * The line's description.
+           */
+          description?: string | null;
+          /**
+           * The unit amount to credit in cents, before tax.
+           * @min 0
+           */
+          unit_amount: number;
+          /**
+           * The quantity to credit.
+           */
+          quantity: number;
+          /**
+           * The line's taxes. Defaults to the credit note's `default_taxes`.
+           */
+          taxes?: {
+              /**
+               * @min 0
+               * @max 100
+               */
+              percentage: number;
+              display_name: string;
+          }[];
+      }
+    | {
+          /**
+           * The invoice line item to credit. Its tax is credited in proportion.
+           */
+          line_item: string;
+          /**
+           * The amount to credit in cents, before tax. Defaults to what's left to credit on the line.
+           */
+          amount?: number;
+          /**
+           * The line's description. Defaults to the invoice line's description.
+           */
+          description?: string | null;
+      };
 export type CreditNoteFilters = {
     /**
      * Filter by the credit note's creation date
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
      * Filter by the credit note's last update date
      */
     updated_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
+          };
+    /**
+     * Filter by the customer of the credited invoice
+     */
+    customer?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
           };
     /**
      * Filter by the invoice the credit note credits
@@ -1814,18 +2534,266 @@ export type CreditNoteFilters = {
               }[];
           };
 };
-export type CustomerFilters = {
+export type CustomerBalanceTransactionExpand = {
+    customer?: (boolean | CustomerExpand) | null;
+    invoice?: (boolean | InvoiceExpand) | null;
+    credit_note?: (boolean | CreditNoteExpand) | null;
+    refund?: (boolean | RefundExpand) | null;
+};
+export type RefundExpand = {
+    payment?: (boolean | PaymentExpand) | null;
+};
+export type CustomerBalanceTransaction = {
     /**
-     * Filter by the customer’s creation date
+     * The object's type.
+     */
+    object: "customer_balance_transaction";
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
+    live: boolean;
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * When the object was created, in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * Expandable. The customer whose balance changed.
+     */
+    customer: string | Customer;
+    type: CustomerBalanceTransactionType;
+    /**
+     * The change in cents: positive adds credit, negative adds an amount owed.
+     */
+    amount: number;
+    /**
+     * The customer's balance in cents after this transaction.
+     */
+    ending_balance: number;
+    /**
+     * Expandable. The invoice that applied or gave back the balance, for `invoice_applied` and `invoice_reversed`.
+     */
+    invoice: (string | Invoice) | null;
+    /**
+     * Expandable. The credit note the transaction came from, if any.
+     */
+    credit_note: (string | CreditNote) | null;
+    /**
+     * Expandable. The refund that failed, for `refund_failed`, or paid out the credit, for `credit_refunded`.
+     */
+    refund: (string | Refund) | null;
+    /**
+     * An internal note.
+     */
+    description: string | null;
+    metadata: Metadata;
+};
+export type CustomerBalanceTransactionType =
+    | "adjustment"
+    | "credit_note"
+    | "credit_note_void"
+    | "invoice_applied"
+    | "invoice_reversed"
+    | "refund_failed"
+    | "credit_refunded";
+export type Refund = {
+    /**
+     * The object's type.
+     */
+    object: "refund";
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
+    live: boolean;
+    /**
+     * When the object was created, in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * The amount refunded, in cents.
+     */
+    amount: number;
+    /**
+     * The fees on the refund, in cents. Each is `null` until it's known.
+     */
+    fees: {
+        /**
+         * The interchange credited back for the refund.
+         */
+        interchange: number | null;
+        /**
+         * The platform fee.
+         */
+        platform: number | null;
+        /**
+         * The total of the refund's fees.
+         */
+        total: number | null;
+    };
+    /**
+     * Why a `failed` refund failed.
+     */
+    failed_reason: string | null;
+    /**
+     * Expandable. The refunded payment.
+     */
+    payment: string | Payment;
+    status: RefundStatus;
+};
+export type RefundStatus = "failed" | "pending" | "succeeded";
+export type CustomerBalanceTransactionFilters = {
+    /**
+     * Filter by when the transaction was created
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
-     * Filter by the customer’s email
+     * Filter by the customer whose balance changed
+     */
+    customer?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by transaction type
+     */
+    type?:
+        | CustomerBalanceTransactionType
+        | {
+              eq?: CustomerBalanceTransactionType;
+              not_eq?: CustomerBalanceTransactionType;
+              in?: CustomerBalanceTransactionType[];
+              not_in?: CustomerBalanceTransactionType[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: CustomerBalanceTransactionType;
+                  not_eq?: CustomerBalanceTransactionType;
+                  in?: CustomerBalanceTransactionType[];
+                  not_in?: CustomerBalanceTransactionType[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by the invoice that applied or gave back the balance
+     */
+    invoice?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by the credit note the transaction came from
+     */
+    credit_note?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
+          };
+};
+export type ShippingDetailsInput = {
+    /**
+     * The recipient's name.
+     */
+    name?: string | null;
+    /**
+     * The recipient's phone number.
+     */
+    phone?: string | null;
+    /**
+     * The shipping address.
+     */
+    address?: {
+        /**
+         * The first line of the address.
+         */
+        line1?: string | null;
+        /**
+         * The second line of the address, such as a unit or floor.
+         */
+        line2?: string | null;
+        /**
+         * The city.
+         */
+        city?: string | null;
+        /**
+         * The state or province.
+         */
+        state?: string | null;
+        /**
+         * The postal or ZIP code.
+         */
+        postal_code?: string | null;
+        /**
+         * The country.
+         */
+        country?: CountryCode | null;
+    } | null;
+};
+export type CustomerFilters = {
+    /**
+     * Filter by the customer's creation date.
+     */
+    created_at?:
+        | number
+        | TimestampFilter
+        | {
+              or: TimestampFilter[];
+          };
+    /**
+     * Filter by the customer's email.
      */
     email?:
         | string
@@ -1834,7 +2802,7 @@ export type CustomerFilters = {
               or: StringFilter[];
           };
     /**
-     * Filter by the customer’s name
+     * Filter by the customer's name.
      */
     name?:
         | string
@@ -1843,13 +2811,22 @@ export type CustomerFilters = {
               or: StringFilter[];
           };
     /**
-     * Filter by the customer’s phone number
+     * Filter by the customer's phone number.
      */
     phone?:
         | string
         | StringFilter
         | {
               or: StringFilter[];
+          };
+    /**
+     * Filter by the customer's balance in cents.
+     */
+    balance?:
+        | number
+        | NumberFilter
+        | {
+              or: NumberFilter[];
           };
 };
 export type StringFilter = {
@@ -1860,15 +2837,15 @@ export type StringFilter = {
     case_sensitive?: boolean;
     exists?: boolean;
 };
-export type DiscountFilters = {
+export type AppliedDiscountFilters = {
     /**
      * Filter by the discount's creation date
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
      * Filter by the discount's name
@@ -1879,18 +2856,69 @@ export type DiscountFilters = {
         | {
               or: StringFilter[];
           };
-    /**
-     * Filter by the discount's promotion code
-     */
-    promotion_code?:
+    discount?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
+          };
+    code?:
         | string
         | StringFilter
         | {
               or: StringFilter[];
           };
-    /**
-     * Filter by product ID that the discount applies to
-     */
+    customer?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
+          };
+};
+export type DiscountFilters = {
+    created_at?:
+        | number
+        | TimestampFilter
+        | {
+              or: TimestampFilter[];
+          };
+    name?:
+        | string
+        | StringFilter
+        | {
+              or: StringFilter[];
+          };
+    code?:
+        | string
+        | StringFilter
+        | {
+              or: StringFilter[];
+          };
+    active?: BooleanFilter;
     applies_to?:
         | string
         | {
@@ -1910,19 +2938,33 @@ export type DiscountFilters = {
               }[];
           };
 };
+export type BooleanFilter =
+    | boolean
+    | {
+          eq?: boolean;
+      };
 export type DisputeFilters = {
+    /**
+     * Filter by the dispute's creation date.
+     */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
+    /**
+     * Filter by the disputed amount.
+     */
     amount?:
         | number
         | NumberFilter
         | {
               or: NumberFilter[];
           };
+    /**
+     * Filter by the disputed payment.
+     */
     payment?:
         | string
         | {
@@ -1941,6 +2983,9 @@ export type DisputeFilters = {
                   exists?: boolean;
               }[];
           };
+    /**
+     * Filter by the dispute's status.
+     */
     status?:
         | DisputeStatus
         | {
@@ -1961,23 +3006,20 @@ export type DisputeFilters = {
           };
 };
 export type EventExpand = {
-    request?: boolean | RequestExpand;
+    request?: (boolean | RequestExpand) | null;
 };
 export type RequestExpand = {
-    api_key?: boolean | ApiKeyExpand;
-    dashboard_user?: boolean | Record<string, unknown>;
+    api_key?: (boolean | ApiKeyExpand) | null;
+    dashboard_user?: boolean | null;
 };
 export type ApiKeyExpand = Record<PropertyKey, never>;
-export type OrganizationExpand = {
-    merchants?: boolean | Record<string, unknown>;
-};
 export type Event = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "event";
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
     live: boolean;
     /**
@@ -1985,18 +3027,20 @@ export type Event = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * The full object state before the event occurred.
+     * The object before the event, for events that change an existing object.
      */
     previous_state:
         | (
               | CheckoutSession
               | CreditNote
               | Customer
+              | CustomerBalanceTransaction
               | Discount
+              | AppliedDiscount
               | Dispute
               | File
               | Invoice
@@ -2006,17 +3050,21 @@ export type Event = {
               | Product
               | Refund
               | ShippingRate
+              | Subscription
+              | Mandate
           )
         | null;
     /**
-     * The full object state after the event occurred.
+     * The object after the event.
      */
     state:
         | (
               | CheckoutSession
               | CreditNote
               | Customer
+              | CustomerBalanceTransaction
               | Discount
+              | AppliedDiscount
               | Dispute
               | File
               | Invoice
@@ -2026,53 +3074,298 @@ export type Event = {
               | Product
               | Refund
               | ShippingRate
+              | Subscription
+              | Mandate
           )
         | null;
     /**
-     * Expandable. The request, if any, that triggered the event.
+     * Expandable. The request that caused the event.
      */
     request: (string | Request) | null;
     type: EventType;
     /**
-     * Supplemental context describing the circumstances of the event, if any.
+     * Details about the event, such as the email address an invoice was sent to.
      */
     context: EventContext | null;
 };
-export type Refund = {
+export type Subscription = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
-    object: "refund";
+    object: "subscription";
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
+    live: boolean;
     /**
      * Unique identifier for the object.
      */
     id: string;
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
-     */
-    live: boolean;
-    /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     /**
-     * The amount refunded.
+     * When the object was last updated, in milliseconds since the Unix epoch.
+     */
+    updated_at: number;
+    /**
+     * Expandable. The customer who is subscribed.
+     */
+    customer: string | Customer;
+    status: SubscriptionStatus;
+    /**
+     * The prices the subscription bills each period.
+     */
+    items: SubscriptionItem[];
+    /**
+     * The saved payment method charged for renewals. When null, the customer's `default_payment_method` is charged.
+     */
+    default_payment_method: string | null;
+    collection_method: InvoiceCollectionMethod;
+    /**
+     * For `send_invoice` subscriptions, the number of days the customer has to pay each invoice.
+     */
+    days_until_due: number | null;
+    /**
+     * The taxes applied to each invoice.
+     */
+    default_taxes: {
+        /**
+         * The tax rate as a percentage.
+         * @min 0
+         * @max 100
+         */
+        percentage: number;
+        /**
+         * The tax's name, such as "CA Sales Tax".
+         */
+        display_name: string;
+    }[];
+    /**
+     * When billing periods are counted from, as a Unix timestamp in milliseconds. Renewals fall on the anchor's day and time in UTC.
+     */
+    billing_cycle_anchor_at: number;
+    /**
+     * When the subscription next renews, as a Unix timestamp in milliseconds. Null when it won't renew.
+     */
+    next_renewal_at: number | null;
+    /**
+     * When the trial started, as a Unix timestamp in milliseconds.
+     */
+    trial_start_at: number | null;
+    /**
+     * When the trial ends and the first paid period starts, as a Unix timestamp in milliseconds.
+     */
+    trial_end_at: number | null;
+    /**
+     * When the subscription is scheduled to be canceled, as a Unix timestamp in milliseconds. Null once it's canceled.
+     */
+    cancel_at: number | null;
+    /**
+     * Whether the subscription cancels at the end of its current period.
+     */
+    cancel_at_period_end: boolean;
+    /**
+     * When the subscription was canceled or scheduled to be canceled, as a Unix timestamp in milliseconds.
+     */
+    canceled_at: number | null;
+    /**
+     * When a canceled subscription ended, as a Unix timestamp in milliseconds.
+     */
+    ended_at: number | null;
+    cancellation_details: SubscriptionCancellationDetails;
+    /**
+     * For an `incomplete` subscription, when it's canceled if its first invoice still isn't paid, as a Unix timestamp in milliseconds.
+     */
+    incomplete_expires_at: number | null;
+    /**
+     * For a `past_due` subscription, when payment retries stop, as a Unix timestamp in milliseconds.
+     */
+    payment_retries_end_at: number | null;
+    /**
+     * When a paused subscription resumes on its own, as a Unix timestamp in milliseconds. Null for a pause with no end.
+     */
+    resumes_at: number | null;
+    /**
+     * Expandable. The most recent invoice for this subscription.
+     */
+    latest_invoice: (string | Invoice) | null;
+    /**
+     * Where each period's order is shipped.
+     */
+    shipping_details: ShippingDetails | null;
+    /**
+     * The shipping charged each period.
+     */
+    shipping_cost: SubscriptionShippingCost | null;
+    pending_change: SubscriptionPendingChange | null;
+    metadata: Metadata;
+};
+export type SubscriptionStatus =
+    | "incomplete"
+    | "trialing"
+    | "active"
+    | "past_due"
+    | "paused"
+    | "unpaid"
+    | "canceled";
+export type SubscriptionItem = {
+    /**
+     * The object's type.
+     */
+    object: "subscription_item";
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * When the object was created, in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * The subscription this item belongs to.
+     */
+    subscription: string;
+    price: Price;
+    /**
+     * The quantity billed.
+     * @min 1
+     */
+    quantity: number;
+    /**
+     * The item's current billing period.
+     */
+    current_period: {
+        /**
+         * Start of the current billing period, as a Unix timestamp in milliseconds.
+         */
+        start: number;
+        /**
+         * End of the current billing period, as a Unix timestamp in milliseconds.
+         */
+        end: number;
+    };
+    metadata: Metadata;
+};
+export type SubscriptionCancellationDetails = {
+    reason: SubscriptionCancellationReason | null;
+    feedback: SubscriptionCancellationFeedback | null;
+    /**
+     * The customer's comment on why they're canceling.
+     */
+    comment: string | null;
+};
+export type SubscriptionCancellationReason =
+    | "cancellation_requested"
+    | "payment_failed"
+    | "incomplete_expired";
+export type SubscriptionCancellationFeedback =
+    | "too_expensive"
+    | "unused"
+    | "switched_service"
+    | "missing_features"
+    | "low_quality"
+    | "customer_service"
+    | "too_complex"
+    | "other";
+export type SubscriptionShippingCost = {
+    /**
+     * The shipping rate the amount was quoted from, if any.
+     */
+    shipping_rate: string | null;
+    /**
+     * The shipping option's name, as the customer sees it.
+     */
+    display_name: string | null;
+    /**
+     * The shipping charged each period, in cents.
      */
     amount: number;
-    /**
-     * If `status` is `failed`, contains a message explaining why the refund failed.
-     */
-    failed_reason: string | null;
-    /**
-     * Expandable. The payment being refunded.
-     */
-    payment: string | Payment;
-    status: RefundStatus;
 };
-export type RefundStatus = "failed" | "pending" | "succeeded";
+export type SubscriptionPendingChange = {
+    /**
+     * The items the subscription renews with.
+     */
+    items: {
+        /**
+         * The price the item renews at.
+         */
+        price: string;
+        /**
+         * The quantity the item renews at.
+         */
+        quantity: number;
+    }[];
+    /**
+     * When the change takes effect, as a Unix timestamp in milliseconds. Null while the subscription isn't renewing.
+     */
+    effective_at: number | null;
+};
+export type Mandate = {
+    /**
+     * The object's type.
+     */
+    object: "mandate";
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
+    live: boolean;
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * When the object was created, in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * The bank account the customer authorized debits from.
+     */
+    payment_method: string;
+    /**
+     * The customer the bank account belongs to.
+     */
+    customer: string | null;
+    status: MandateStatus;
+    /**
+     * Always `multi_use`: the mandate covers later debits, such as subscription renewals.
+     */
+    type: "multi_use" | "single_use";
+    /**
+     * Proof that the customer authorized the debits.
+     */
+    customer_acceptance: {
+        /**
+         * `online` if the customer accepted on a website or app, or `offline` if you collected the authorization another way, such as in writing.
+         */
+        type: "online" | "offline";
+        /**
+         * When the customer authorized the debits.
+         */
+        accepted_at: number;
+        /**
+         * The customer's IP address, for `online` acceptance.
+         */
+        ip_address: string | null;
+        /**
+         * The customer's browser user agent, for `online` acceptance.
+         */
+        user_agent: string | null;
+    };
+    /**
+     * The authorization the customer agreed to.
+     */
+    authorization_text: string;
+    /**
+     * For a `replaced` mandate, the mandate that replaced it.
+     */
+    replaced_by: string | null;
+};
+export type MandateStatus = "active" | "revoked" | "replaced";
 export type Request = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "request";
     /**
@@ -2080,23 +3373,32 @@ export type Request = {
      */
     id: string;
     /**
-     * Has the value `true` if the object exists in a production environment or the value `false` if the object exists in a sandbox environment.
+     * `true` if the object is live, or `false` if it's in a sandbox.
      */
-    live: boolean;
+    live: boolean | null;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
     method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     url: string;
+    /**
+     * The API operation, such as `["customers", "create"]`.
+     */
     resource_path: string[] | null;
     request: {
         body: {
             [key: string]: any;
         } | null;
+        /**
+         * The request headers, without `Authorization` or `Cookie`.
+         */
         headers: {
             [key: string]: any;
         };
+        /**
+         * The IP address the request came from.
+         */
         ip: string;
     };
     response: {
@@ -2106,14 +3408,23 @@ export type Request = {
         headers: {
             [key: string]: any;
         } | null;
+        /**
+         * The HTTP status code.
+         */
         status: number | null;
     };
+    /**
+     * Expandable. The API key that made the request.
+     */
     api_key: (string | ApiKey) | null;
-    dashboard_user: (string | Record<string, unknown>) | null;
+    /**
+     * Expandable. The dashboard user who made the request.
+     */
+    dashboard_user: string | null;
 };
 export type ApiKey = {
     /**
-     * Literal representing the object’s type.
+     * The object's type.
      */
     object: "api_key";
     /**
@@ -2121,32 +3432,21 @@ export type ApiKey = {
      */
     id: string;
     /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
+     * When the object was created, in milliseconds since the Unix epoch.
      */
     created_at: number;
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
     live: boolean;
+    /**
+     * Whether the key can authenticate requests.
+     */
     active: boolean;
+    /**
+     * The key's description.
+     */
     description: string;
-};
-export type Organization = {
-    /**
-     * Literal representing the object’s type.
-     */
-    object: "organization";
-    /**
-     * Unique identifier for the object.
-     */
-    id: string;
-    /**
-     * Time at which the object was created. Measured in milliseconds since the Unix epoch.
-     */
-    created_at: number;
-    /**
-     * Whether the organization has been deleted.
-     */
-    deleted: boolean;
-    name: string;
-    active: boolean;
 };
 export type EventType =
     | "customer.created"
@@ -2162,6 +3462,7 @@ export type EventType =
     | "payment_method.updated"
     | "payment_method.deactivated"
     | "refund.created"
+    | "refund.updated"
     | "refund.succeeded"
     | "refund.failed"
     | "file.created"
@@ -2180,6 +3481,8 @@ export type EventType =
     | "discount.created"
     | "discount.updated"
     | "discount.deleted"
+    | "applied_discount.created"
+    | "applied_discount.deleted"
     | "invoice.created"
     | "invoice.updated"
     | "invoice.deleted"
@@ -2193,11 +3496,24 @@ export type EventType =
     | "credit_note.created"
     | "credit_note.updated"
     | "credit_note.voided"
+    | "customer_balance_transaction.created"
+    | "customer_balance_transaction.updated"
     | "shipping_rate.created"
-    | "shipping_rate.updated";
+    | "shipping_rate.updated"
+    | "subscription.created"
+    | "subscription.updated"
+    | "subscription.trial_will_end"
+    | "subscription.will_renew"
+    | "subscription.past_due"
+    | "subscription.paused"
+    | "subscription.resumed"
+    | "subscription.canceled"
+    | "mandate.created"
+    | "mandate.updated"
+    | "mandate.revoked";
 export type EventContext = {
     /**
-     * The email address the document was sent to.
+     * The email address the invoice was sent to.
      */
     recipient_email: string;
 };
@@ -2207,12 +3523,12 @@ export type EventFilters = {
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
-     * ID of a resource. Filter by event that pertain to a specific resource.
+     * Filter by the ID of the object the event is about.
      */
     for?:
         | string
@@ -2233,7 +3549,7 @@ export type EventFilters = {
               }[];
           };
     /**
-     * Filter by the event's object type, e.g. `customer`.
+     * Filter by the type of object the event is about, such as `customer`.
      */
     object?:
         | EventObjectType
@@ -2286,18 +3602,22 @@ export type EventObjectType =
     | "product"
     | "price"
     | "discount"
+    | "applied_discount"
     | "invoice"
     | "credit_note"
-    | "shipping_rate";
+    | "customer_balance_transaction"
+    | "shipping_rate"
+    | "subscription"
+    | "mandate";
 export type FileFilters = {
     /**
      * Filter by the file's creation date.
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
      * Filter by the file's size.
@@ -2332,31 +3652,40 @@ export type FileFilters = {
 };
 export type InvoiceFilters = {
     /**
-     * Filter by the invoices's creation date
+     * Filter by the invoice's creation date
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
-     * Filter by the invoices's last update date
+     * Filter by the invoice's last update date
      */
     updated_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
-     * Filter by the invoice's due date as a Unix timestamp in milliseconds
+     * Filter by the invoice's due date
      */
     due_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
+          };
+    /**
+     * Filter by the invoice's number
+     */
+    number?:
+        | string
+        | StringFilter
+        | {
+              or: StringFilter[];
           };
     /**
      * Filter by customer ID
@@ -2400,19 +3729,61 @@ export type InvoiceFilters = {
                   exists?: boolean;
               }[];
           };
+    /**
+     * Filter by the ID of the subscription that billed the invoice
+     */
+    subscription?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by why the invoice was created
+     */
+    billing_reason?:
+        | InvoiceBillingReason
+        | {
+              eq?: InvoiceBillingReason;
+              not_eq?: InvoiceBillingReason;
+              in?: InvoiceBillingReason[];
+              not_in?: InvoiceBillingReason[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: InvoiceBillingReason;
+                  not_eq?: InvoiceBillingReason;
+                  in?: InvoiceBillingReason[];
+                  not_in?: InvoiceBillingReason[];
+                  exists?: boolean;
+              }[];
+          };
 };
 export type PaymentMethodFilters = {
     /**
-     * Filter by the payment method's creation date
+     * Filter by the payment method's creation date.
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
-     * Filter by the customer associated with the payment method
+     * Filter by the payment method's customer.
      */
     customer?:
         | string
@@ -2433,66 +3804,45 @@ export type PaymentMethodFilters = {
               }[];
           };
     /**
-     * Filter by the payment method's active status
+     * Filter by whether the payment method is active.
      */
     active?: BooleanFilter;
 };
-export type BooleanFilter =
-    | boolean
-    | {
-          eq?: boolean;
-      };
 export type PaymentMethodCreate =
     | PaymentMethodCardCreate
-    | PaymentMethodCardEncrypted
     | PaymentMethodUsBankAccountCreate
-    | PaymentMethodUsBankAccountEncrypted;
+    | PaymentMethodApplePayCreate;
 export type PaymentMethodCardCreate = {
     billing_details?: PaymentMethodCreateBillingDetails;
     card: CardDetails;
     /**
-     * Set to `off_session` or `on_session` to activate the payment method for future use.
+     * Saves the payment method for future payments.
      */
     setup_future_usage?: SetupFutureUsage | null;
+    /**
+     * Whether the payment method is offered to the customer at checkout and on invoice payment pages. Defaults to `limited`.
+     */
+    allow_redisplay?: PaymentMethodAllowRedisplay;
 };
 export type PaymentMethodCreateBillingDetails = {
     /**
-     * The payment method holder’s name.
+     * The billing name.
      */
     name?: string | null;
     /**
-     * The payment method holder’s email address.
+     * The billing email address.
      */
     email?: string | null;
-    /**
-     * The payment method holder’s phone number.
-     */
-    phone?: string | null;
     address?: PaymentMethodCreateBillingAddress;
 };
 export type PaymentMethodCreateBillingAddress = {
-    /**
-     * The first line of the address.
-     */
     line1?: string | null;
-    /**
-     * The second line of the address.
-     */
     line2?: string | null;
-    /**
-     * The city of the address.
-     */
     city?: string | null;
-    /**
-     * The state or province of the address.
-     */
     state?: string | null;
-    /**
-     * The postal or ZIP code of the address.
-     */
     postal_code?: string | null;
     /**
-     * The country of the address.
+     * The country.
      */
     country?: CountryCode | null;
 };
@@ -2510,61 +3860,89 @@ export type CardDetails = {
     cvc: string;
 };
 export type SetupFutureUsage = "off_session" | "on_session";
-export type PaymentMethodCardEncrypted = {
-    billing_details?: PaymentMethodCreateBillingDetails;
-    card: EncryptedCardDetails;
-    /**
-     * Set to `off_session` or `on_session` to activate the payment method for future use.
-     */
-    setup_future_usage?: SetupFutureUsage | null;
-};
-export type EncryptedCardDetails = {
-    encrypted_number: string;
-    encrypted_expiry: string;
-    encrypted_cvc: string;
-};
 export type PaymentMethodUsBankAccountCreate = {
     billing_details?: PaymentMethodCreateBillingDetails;
     us_bank_account: UsBankAccountDetails;
     /**
-     * Set to `off_session` or `on_session` to activate the payment method for future use.
+     * Saves the payment method for future payments.
      */
     setup_future_usage?: SetupFutureUsage | null;
+    /**
+     * Whether the payment method is offered to the customer at checkout and on invoice payment pages. Defaults to `limited`.
+     */
+    allow_redisplay?: PaymentMethodAllowRedisplay;
 };
 export type UsBankAccountDetails = {
     account_number: string;
     routing_number: string;
     account_type: "checking" | "savings";
-};
-export type PaymentMethodUsBankAccountEncrypted = {
-    billing_details?: PaymentMethodCreateBillingDetails;
-    us_bank_account: EncryptedUsBankAccountDetails;
     /**
-     * Set to `off_session` or `on_session` to activate the payment method for future use.
+     * Whether the account belongs to a person or a business. Defaults to `individual`.
      */
-    setup_future_usage?: SetupFutureUsage | null;
+    account_holder_type?: "individual" | "company";
 };
-export type EncryptedUsBankAccountDetails = {
-    encrypted_account_number: string;
-    encrypted_routing_number: string;
-    account_type: "checking" | "savings";
+export type PaymentMethodApplePayCreate = {
+    billing_details?: PaymentMethodCreateBillingDetails;
+    apple_pay: ApplePayDetails;
+};
+export type ApplePayDetails = {
+    payment_data: ApplePayPaymentData;
+};
+export type ApplePayPaymentData = {
+    version: "EC_v1";
+    data: string;
+    signature: string;
+    header: {
+        ephemeralPublicKey: string;
+        publicKeyHash: string;
+        transactionId: string;
+        applicationData?: string;
+    };
 };
 export type PaymentError = {
+    /**
+     * The object's type.
+     */
     object: "error";
+    /**
+     * Details about the error.
+     */
     error: {
         type: "payment_error";
+        /**
+         * `true` for a live request, `false` for a sandbox request, or `null` if the request wasn't authenticated as a merchant.
+         */
         live: boolean | null;
         code: null;
+        /**
+         * Why the payment was declined, as a [decline code](/api/decline-codes).
+         */
         decline_code: PaymentDeclineCode | null;
+        /**
+         * The decline code from the payment network.
+         */
         network_decline_code: string | null;
+        /**
+         * A message about the error, written for developers.
+         */
         message: string;
+        /**
+         * A message about the error that's safe to show to the customer.
+         */
+        customer_message: string | null;
+        /**
+         * The request parameter the error relates to.
+         */
         param: string | null;
+        /**
+         * The declined payment.
+         */
         payment: Payment | null;
     };
 };
 export type PaymentFilters = {
     /**
-     * Filter by the payment’s amount.
+     * Filter by the payment's amount.
      */
     amount?:
         | number
@@ -2591,16 +3969,16 @@ export type PaymentFilters = {
               or: NumberFilter[];
           };
     /**
-     * Filter by the payment’s creation date.
+     * Filter by the payment's creation date.
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
-     * Filter by the payment’s customer.
+     * Filter by the payment's customer.
      */
     customer?:
         | string
@@ -2642,7 +4020,7 @@ export type PaymentFilters = {
               }[];
           };
     /**
-     * Filter by the payment’s invoice.
+     * Filter by the payment's invoice.
      */
     invoice?:
         | string
@@ -2663,7 +4041,7 @@ export type PaymentFilters = {
               }[];
           };
     /**
-     * Filter by the payment’s checkout session.
+     * Filter by the payment's checkout session.
      */
     session?:
         | string
@@ -2684,7 +4062,7 @@ export type PaymentFilters = {
               }[];
           };
     /**
-     * Filter by the payment’s status.
+     * Filter by the payment's status.
      */
     status?:
         | PaymentStatus
@@ -2705,18 +4083,27 @@ export type PaymentFilters = {
               }[];
           };
 };
+export type PriceRecurringInput = {
+    interval: RecurringInterval;
+    /**
+     * The number of intervals in each billing period. For example, `interval: month` with `interval_count: 3` bills every three months. Defaults to 1. A billing period can be at most three years.
+     * @min 1
+     * @default 1
+     */
+    interval_count?: number;
+};
 export type PriceFilters = {
     /**
-     * Filter by the price's creation date
+     * Filter by the price's creation date.
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
-     * Filter by the price's product ID
+     * Filter by the price's product ID.
      */
     product?:
         | string
@@ -2737,11 +4124,11 @@ export type PriceFilters = {
               }[];
           };
     /**
-     * Filter by the price's active status
+     * Filter by the price's active status.
      */
     active?: BooleanFilter;
     /**
-     * Filter by the price's amount
+     * Filter by the price's amount.
      */
     amount?:
         | number
@@ -2750,9 +4137,9 @@ export type PriceFilters = {
               or: NumberFilter[];
           };
     /**
-     * Filter by the price's description
+     * Filter by the price's name.
      */
-    description?:
+    name?:
         | string
         | StringFilter
         | {
@@ -2761,16 +4148,37 @@ export type PriceFilters = {
 };
 export type ProductFilters = {
     /**
-     * Filter by the product's creation date
+     * Filter by the product's ID.
+     */
+    id?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by the product's creation date.
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
-     * Filter by the product's name
+     * Filter by the product's name.
      */
     name?:
         | string
@@ -2779,7 +4187,16 @@ export type ProductFilters = {
               or: StringFilter[];
           };
     /**
-     * Filter by the product's description
+     * Filter by the product's SKU.
+     */
+    sku?:
+        | string
+        | StringFilter
+        | {
+              or: StringFilter[];
+          };
+    /**
+     * Filter by the product's description.
      */
     description?:
         | string
@@ -2788,12 +4205,9 @@ export type ProductFilters = {
               or: StringFilter[];
           };
     /**
-     * Filter by the product's active status
+     * Filter by the product's active status.
      */
     active?: BooleanFilter;
-};
-export type RefundExpand = {
-    payment?: boolean | PaymentExpand;
 };
 export type RefundFilters = {
     /**
@@ -2801,9 +4215,9 @@ export type RefundFilters = {
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
      * Filter by the refund's amount.
@@ -2878,6 +4292,104 @@ export type RefundFilters = {
               }[];
           };
 };
+export type MandateCustomerAcceptanceInput =
+    | {
+          /**
+           * The customer accepted on your website or app.
+           */
+          type: "online";
+          /**
+           * When the customer authorized the debits. Defaults to now.
+           * @min -8640000000000000
+           * @max 8640000000000000
+           */
+          accepted_at?: number;
+          /**
+           * The customer's IP address when they authorized the debits.
+           */
+          ip_address: string;
+          /**
+           * The customer's browser user agent when they authorized the debits.
+           */
+          user_agent: string;
+      }
+    | {
+          /**
+           * You collected the authorization another way, such as in writing.
+           */
+          type: "offline";
+          /**
+           * When the customer authorized the debits. Defaults to now.
+           * @min -8640000000000000
+           * @max 8640000000000000
+           */
+          accepted_at?: number;
+      };
+export type MandateFilters = {
+    /**
+     * Filter by the bank account the mandate authorizes debits from.
+     */
+    payment_method?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by the customer the bank account belongs to.
+     */
+    customer?:
+        | string
+        | {
+              eq?: string;
+              not_eq?: string;
+              in?: string[];
+              not_in?: string[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: string;
+                  not_eq?: string;
+                  in?: string[];
+                  not_in?: string[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by the mandate's status.
+     */
+    status?:
+        | MandateStatus
+        | {
+              eq?: MandateStatus;
+              not_eq?: MandateStatus;
+              in?: MandateStatus[];
+              not_in?: MandateStatus[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: MandateStatus;
+                  not_eq?: MandateStatus;
+                  in?: MandateStatus[];
+                  not_in?: MandateStatus[];
+                  exists?: boolean;
+              }[];
+          };
+};
 export type ShippingRateExpand = Record<PropertyKey, never>;
 export type ShippingRateFilters = {
     /**
@@ -2885,9 +4397,9 @@ export type ShippingRateFilters = {
      */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
     /**
      * Filter by the shipping rate's active status
@@ -2912,355 +4424,299 @@ export type ShippingRateFilters = {
               or: NumberFilter[];
           };
 };
-export type StatisticQuery =
-    | {
-          object: "payment";
-          /**
-           * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
-           */
-          filters?:
-              | PaymentFilters
-              | {
-                    or: PaymentFilters[];
-                }
-              | {
-                    and: (
-                        | PaymentFilters
-                        | {
-                              or: PaymentFilters[];
-                          }
-                    )[];
-                };
-          aggregation: {
-              field: "created_at" | "amount";
-              type: StatisticAggregationType;
-          };
-          group_by?: {
-              time?: {
-                  interval: StatisticTimeInterval;
-                  /**
-                   * @default UTC
-                   */
-                  timezone?: string;
-              };
-          };
-          /**
-           * @default zero
-           */
-          fill_missing?: "zero" | "null" | "previous";
-      }
-    | {
-          object: "customer";
-          /**
-           * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
-           */
-          filters?:
-              | CustomerFilters
-              | {
-                    or: CustomerFilters[];
-                }
-              | {
-                    and: (
-                        | CustomerFilters
-                        | {
-                              or: CustomerFilters[];
-                          }
-                    )[];
-                };
-          aggregation: {
-              field: "created_at";
-              type: StatisticAggregationType;
-          };
-          group_by?: {
-              time?: {
-                  interval: StatisticTimeInterval;
-                  /**
-                   * @default UTC
-                   */
-                  timezone?: string;
-              };
-          };
-          /**
-           * @default zero
-           */
-          fill_missing?: "zero" | "null" | "previous";
-      }
-    | {
-          object: "dispute";
-          filters?:
-              | DisputeFilters
-              | {
-                    or: DisputeFilters[];
-                }
-              | {
-                    and: (
-                        | DisputeFilters
-                        | {
-                              or: DisputeFilters[];
-                          }
-                    )[];
-                };
-          aggregation: {
-              field: "created_at" | "amount";
-              type: StatisticAggregationType;
-          };
-          group_by?: {
-              time?: {
-                  interval: StatisticTimeInterval;
-                  /**
-                   * @default UTC
-                   */
-                  timezone?: string;
-              };
-          };
-          /**
-           * @default zero
-           */
-          fill_missing?: "zero" | "null" | "previous";
-      }
-    | {
-          object: "refund";
-          /**
-           * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
-           */
-          filters?:
-              | RefundFilters
-              | {
-                    or: RefundFilters[];
-                }
-              | {
-                    and: (
-                        | RefundFilters
-                        | {
-                              or: RefundFilters[];
-                          }
-                    )[];
-                };
-          aggregation: {
-              field: "created_at" | "amount";
-              type: StatisticAggregationType;
-          };
-          group_by?: {
-              time?: {
-                  interval: StatisticTimeInterval;
-                  /**
-                   * @default UTC
-                   */
-                  timezone?: string;
-              };
-          };
-          /**
-           * @default zero
-           */
-          fill_missing?: "zero" | "null" | "previous";
-      }
-    | {
-          object: "invoice";
-          /**
-           * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
-           */
-          filters?:
-              | InvoiceFilters
-              | {
-                    or: InvoiceFilters[];
-                }
-              | {
-                    and: (
-                        | InvoiceFilters
-                        | {
-                              or: InvoiceFilters[];
-                          }
-                    )[];
-                };
-          aggregation: {
-              field:
-                  | "created_at"
-                  | "total"
-                  | "subtotal"
-                  | "amount_paid"
-                  | "amount_billed"
-                  | "due_at";
-              type: StatisticAggregationType;
-          };
-          group_by?: {
-              time?: {
-                  interval: StatisticTimeInterval;
-                  /**
-                   * @default UTC
-                   */
-                  timezone?: string;
-              };
-          };
-          /**
-           * @default zero
-           */
-          fill_missing?: "zero" | "null" | "previous";
-      }
-    | {
-          object: "product";
-          /**
-           * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
-           */
-          filters?:
-              | ProductFilters
-              | {
-                    or: ProductFilters[];
-                }
-              | {
-                    and: (
-                        | ProductFilters
-                        | {
-                              or: ProductFilters[];
-                          }
-                    )[];
-                };
-          aggregation: {
-              field: "created_at";
-              type: StatisticAggregationType;
-          };
-          group_by?: {
-              time?: {
-                  interval: StatisticTimeInterval;
-                  /**
-                   * @default UTC
-                   */
-                  timezone?: string;
-              };
-          };
-          /**
-           * @default zero
-           */
-          fill_missing?: "zero" | "null" | "previous";
-      }
-    | {
-          object: "event";
-          /**
-           * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
-           */
-          filters?:
-              | EventFilters
-              | {
-                    or: EventFilters[];
-                }
-              | {
-                    and: (
-                        | EventFilters
-                        | {
-                              or: EventFilters[];
-                          }
-                    )[];
-                };
-          aggregation: {
-              field: "created_at";
-              type: StatisticAggregationType;
-          };
-          group_by?: {
-              time?: {
-                  interval: StatisticTimeInterval;
-                  /**
-                   * @default UTC
-                   */
-                  timezone?: string;
-              };
-          };
-          /**
-           * @default zero
-           */
-          fill_missing?: "zero" | "null" | "previous";
-      }
-    | {
-          object: "request";
-          /**
-           * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
-           */
-          filters?:
-              | RequestFilters
-              | {
-                    or: RequestFilters[];
-                }
-              | {
-                    and: (
-                        | RequestFilters
-                        | {
-                              or: RequestFilters[];
-                          }
-                    )[];
-                };
-          aggregation: {
-              field: "created_at";
-              type: StatisticAggregationType;
-          };
-          group_by?: {
-              time?: {
-                  interval: StatisticTimeInterval;
-                  /**
-                   * @default UTC
-                   */
-                  timezone?: string;
-              };
-          };
-          /**
-           * @default zero
-           */
-          fill_missing?: "zero" | "null" | "previous";
-      };
-export type StatisticAggregationType =
-    | "sum"
-    | "average"
-    | "count"
-    | "min"
-    | "max"
-    | "median"
-    | "percentile_95"
-    | "percentile_99";
-export type StatisticTimeInterval =
-    | "1m"
-    | "5m"
-    | "10m"
-    | "15m"
-    | "30m"
-    | "1h"
-    | "2h"
-    | "4h"
-    | "6h"
-    | "12h"
-    | "1d"
-    | "1w"
-    | "1M"
-    | "1q"
-    | "1y";
-export type RequestFilters = {
+export type SubscriptionExpand = {
+    customer?: (boolean | CustomerExpand) | null;
+    /**
+     * Items are always included; expand their prices' products.
+     */
+    items?: {
+        price?: (boolean | PriceExpand) | null;
+    } | null;
+    latest_invoice?: (boolean | InvoiceExpand) | null;
+};
+export type SubscriptionItemCreate = {
+    /**
+     * The recurring price to bill.
+     */
+    price: string;
+    /**
+     * The quantity to bill. Defaults to 1.
+     * @min 1
+     * @max 9999
+     * @default 1
+     */
+    quantity?: number;
+    metadata?: MetadataInput | null;
+};
+export type SubscriptionPaymentBehavior = "allow_incomplete" | "error_if_incomplete";
+export type SubscriptionItemUpdate = {
+    /**
+     * The item to change. Omitted, a new item is added.
+     */
+    id?: string;
+    /**
+     * The recurring price to bill. Required for new items. Moving every item to another interval starts a new billing period at `proration_at`.
+     */
+    price?: string;
+    /**
+     * The quantity to bill.
+     * @min 1
+     * @max 9999
+     */
+    quantity?: number;
+    /**
+     * `true` removes the item.
+     */
+    deleted?: boolean;
+    metadata?: MetadataInput | null;
+};
+export type SubscriptionChangeApplyAt = "now" | "period_end";
+export type SubscriptionProrationBehavior = "always_invoice" | "none";
+export type UpcomingInvoice = {
+    /**
+     * The object's type.
+     */
+    object: "upcoming_invoice";
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
+    live: boolean;
+    /**
+     * The customer who will be billed.
+     */
+    customer: string;
+    /**
+     * The subscription renewing.
+     */
+    subscription: string;
+    billing_reason: InvoiceBillingReason;
+    collection_method: InvoiceCollectionMethod;
+    /**
+     * The subscription's payment method. When null, the customer's `default_payment_method` is charged.
+     */
+    default_payment_method: string | null;
+    /**
+     * For invoices collected with `send_invoice`, the number of days the customer will have to pay.
+     */
+    days_until_due: number | null;
+    period: UpcomingInvoicePeriod;
+    /**
+     * When the invoice is expected to be charged, as a Unix timestamp in milliseconds. Null for `send_invoice` invoices.
+     */
+    next_attempt_at: number | null;
+    /**
+     * Where the period's order ships.
+     */
+    shipping_details: ShippingDetails | null;
+    /**
+     * The taxes applied to each line.
+     */
+    default_taxes: {
+        /**
+         * The tax rate as a percentage.
+         * @min 0
+         * @max 100
+         */
+        percentage: number;
+        /**
+         * The tax's name, such as "CA Sales Tax".
+         */
+        display_name: string;
+    }[];
+    /**
+     * The lines the renewal will bill.
+     */
+    line_items: UpcomingInvoiceLineItem[];
+    /**
+     * The amount before taxes.
+     */
+    subtotal: number;
+    /**
+     * The estimated total of all taxes.
+     */
+    tax_total: number;
+    /**
+     * The estimated total of the renewal invoice.
+     */
+    total: number;
+    /**
+     * How much of the customer's balance, after any `proration` credit, the renewal would apply. Negative when the customer owes.
+     */
+    balance_applied: number;
+    /**
+     * What the renewal would bill: `total` less `balance_applied`.
+     */
+    amount_billed: number;
+    /**
+     * What switching to `items` would credit and charge immediately. Null without `items`, or when the change waits for the renewal. The other fields preview the renewal after the change.
+     */
+    proration: UpcomingInvoiceProration | null;
+};
+export type UpcomingInvoicePeriod = {
+    /**
+     * Start of the billed period, as a Unix timestamp in milliseconds.
+     */
+    start: number;
+    /**
+     * End of the billed period, as a Unix timestamp in milliseconds.
+     */
+    end: number;
+};
+export type UpcomingInvoiceLineItem = {
+    type: LineItemType;
+    /**
+     * The quantity billed.
+     */
+    quantity: number;
+    /**
+     * The name of a line without a product.
+     */
+    name: string | null;
+    /**
+     * The line's description.
+     */
+    description: string | null;
+    /**
+     * The unit amount in cents.
+     */
+    unit_amount: number;
+    /**
+     * The catalog price the line bills, if any.
+     */
+    price: string | null;
+    /**
+     * The product the line bills, if any.
+     */
+    product: string | null;
+    /**
+     * The taxes the line will be charged.
+     */
+    taxes: {
+        /**
+         * The tax rate as a percentage.
+         * @min 0
+         * @max 100
+         */
+        percentage: number;
+        /**
+         * The tax's name, such as "CA Sales Tax".
+         */
+        display_name: string;
+    }[];
+    /**
+     * The amount of each of the line's `taxes`.
+     */
+    tax_amounts: TaxAmount[];
+    /**
+     * The line amount in cents before taxes.
+     */
+    subtotal: number;
+    /**
+     * The line amount in cents with taxes.
+     */
+    total: number;
+    period: UpcomingInvoicePeriod;
+    /**
+     * The subscription item the line bills, if any.
+     */
+    subscription_item: string | null;
+};
+export type UpcomingInvoiceProration = {
+    /**
+     * When the change is prorated from, as a Unix timestamp in milliseconds. Updating with this `proration_at` charges what the preview shows.
+     */
+    proration_at: number;
+    /**
+     * The unused time a credit note would credit, per invoice line.
+     */
+    credit_lines: {
+        /**
+         * The invoice credited.
+         */
+        invoice: string;
+        /**
+         * The line credited.
+         */
+        line_item: string;
+        /**
+         * What the credit is for.
+         */
+        description: string;
+        period: UpcomingInvoicePeriod;
+        /**
+         * The amount before tax, in cents.
+         */
+        subtotal: number;
+        /**
+         * The tax, in cents.
+         */
+        tax_total: number;
+        /**
+         * The amount with tax, in cents.
+         */
+        total: number;
+    }[];
+    /**
+     * What the plan-change invoice would charge.
+     */
+    charge_lines: {
+        /**
+         * The price charged.
+         */
+        price: string | null;
+        /**
+         * The quantity charged.
+         */
+        quantity: number;
+        /**
+         * What's charged.
+         */
+        description: string | null;
+        period: UpcomingInvoicePeriod;
+        /**
+         * The amount before tax, in cents.
+         */
+        subtotal: number;
+        /**
+         * The tax, in cents.
+         */
+        tax_total: number;
+        /**
+         * The amount with tax, in cents.
+         */
+        total: number;
+    }[];
+    /**
+     * The total credited, with tax.
+     */
+    credit_total: number;
+    /**
+     * The total charged, with tax.
+     */
+    charge_total: number;
+    /**
+     * How much of the customer's balance, including this change's credit, the plan-change invoice would apply. Negative when the customer owes.
+     */
+    balance_applied: number;
+    /**
+     * What the plan-change invoice would bill now: `charge_total` less `balance_applied`.
+     */
+    amount_billed: number;
+};
+export type SubscriptionFilters = {
+    /**
+     * Filter by the subscription's creation date
+     */
     created_at?:
         | number
-        | NumberFilter
+        | TimestampFilter
         | {
-              or: NumberFilter[];
+              or: TimestampFilter[];
           };
-    url?:
-        | string
-        | StringFilter
-        | {
-              or: StringFilter[];
-          };
-    method?:
-        | ("GET" | "POST" | "PUT" | "PATCH" | "DELETE")
-        | {
-              eq?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-              not_eq?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-              in?: ("GET" | "POST" | "PUT" | "PATCH" | "DELETE")[];
-              not_in?: ("GET" | "POST" | "PUT" | "PATCH" | "DELETE")[];
-              exists?: boolean;
-          }
-        | {
-              or: {
-                  eq?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-                  not_eq?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-                  in?: ("GET" | "POST" | "PUT" | "PATCH" | "DELETE")[];
-                  not_in?: ("GET" | "POST" | "PUT" | "PATCH" | "DELETE")[];
-                  exists?: boolean;
-              }[];
-          };
-    api_key?:
+    /**
+     * Filter by the subscribed customer's ID
+     */
+    customer?:
         | string
         | {
               eq?: string;
@@ -3278,119 +4734,293 @@ export type RequestFilters = {
                   exists?: boolean;
               }[];
           };
-    dashboard_user?:
-        | string
-        | {
-              eq?: string;
-              not_eq?: string;
-              in?: string[];
-              not_in?: string[];
-              exists?: boolean;
-          }
-        | {
-              or: {
-                  eq?: string;
-                  not_eq?: string;
-                  in?: string[];
-                  not_in?: string[];
-                  exists?: boolean;
-              }[];
-          };
+    /**
+     * Filter by the subscription's status
+     */
     status?:
-        | number
-        | NumberFilter
+        | SubscriptionStatus
         | {
-              or: NumberFilter[];
+              eq?: SubscriptionStatus;
+              not_eq?: SubscriptionStatus;
+              in?: SubscriptionStatus[];
+              not_in?: SubscriptionStatus[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: SubscriptionStatus;
+                  not_eq?: SubscriptionStatus;
+                  in?: SubscriptionStatus[];
+                  not_in?: SubscriptionStatus[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by when the subscription next renews
+     */
+    next_renewal_at?:
+        | number
+        | TimestampFilter
+        | {
+              or: TimestampFilter[];
+          };
+    /**
+     * Filter by when the subscription's trial ends
+     */
+    trial_end_at?:
+        | number
+        | TimestampFilter
+        | {
+              or: TimestampFilter[];
+          };
+    /**
+     * Filter by when the subscription was canceled
+     */
+    canceled_at?:
+        | number
+        | TimestampFilter
+        | {
+              or: TimestampFilter[];
+          };
+    /**
+     * Filter by when the canceled subscription ended
+     */
+    ended_at?:
+        | number
+        | TimestampFilter
+        | {
+              or: TimestampFilter[];
+          };
+    /**
+     * Filter by why the subscription was canceled
+     */
+    cancellation_reason?:
+        | SubscriptionCancellationReason
+        | {
+              eq?: SubscriptionCancellationReason;
+              not_eq?: SubscriptionCancellationReason;
+              in?: SubscriptionCancellationReason[];
+              not_in?: SubscriptionCancellationReason[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: SubscriptionCancellationReason;
+                  not_eq?: SubscriptionCancellationReason;
+                  in?: SubscriptionCancellationReason[];
+                  not_in?: SubscriptionCancellationReason[];
+                  exists?: boolean;
+              }[];
+          };
+    /**
+     * Filter by the customer's reason for canceling
+     */
+    cancellation_feedback?:
+        | SubscriptionCancellationFeedback
+        | {
+              eq?: SubscriptionCancellationFeedback;
+              not_eq?: SubscriptionCancellationFeedback;
+              in?: SubscriptionCancellationFeedback[];
+              not_in?: SubscriptionCancellationFeedback[];
+              exists?: boolean;
+          }
+        | {
+              or: {
+                  eq?: SubscriptionCancellationFeedback;
+                  not_eq?: SubscriptionCancellationFeedback;
+                  in?: SubscriptionCancellationFeedback[];
+                  not_in?: SubscriptionCancellationFeedback[];
+                  exists?: boolean;
+              }[];
           };
 };
-export type Stats = {
-    object: "stats";
-    stats: {
-        /**
-         * Start time of the interval if using `group_by`. Measured in milliseconds since the Unix epoch.
-         */
-        time?: number;
-        value: number | null;
-    }[][];
+export type SubscriptionCancellationDetailsInput = {
+    feedback?: SubscriptionCancellationFeedback | null;
+    /**
+     * The customer's comment on why they're canceling.
+     */
+    comment?: string | null;
+};
+export type BillingPortalSessionFlowInput = {
+    /**
+     * `change_plan` opens the portal to confirm a plan change.
+     */
+    type: "change_plan";
+    /**
+     * The customer's subscription to change.
+     */
+    subscription: string;
+    /**
+     * The recurring price to switch to, which can be any of your recurring prices. Defaults to the current one.
+     */
+    price?: string;
+    /**
+     * The quantity to switch to. Defaults to the current one.
+     * @min 1
+     * @max 100000
+     */
+    quantity?: number;
+    /**
+     * How a change that takes effect now is billed. Defaults to `always_invoice`, or `none` for a downgrade when your billing portal applies downgrades without credit.
+     */
+    proration_behavior?: SubscriptionProrationBehavior;
+    /**
+     * When the change takes effect. Defaults to `now` for an upgrade and to your billing portal setting for a downgrade. A trialing subscription always changes now.
+     */
+    apply_at?: SubscriptionChangeApplyAt;
+};
+export type BillingPortalSession = {
+    /**
+     * The object's type.
+     */
+    object: "billing_portal_session";
+    /**
+     * `true` if the object is live, or `false` if it's in a sandbox.
+     */
+    live: boolean;
+    /**
+     * Unique identifier for the object.
+     */
+    id: string;
+    /**
+     * When the object was created, in milliseconds since the Unix epoch.
+     */
+    created_at: number;
+    /**
+     * The customer the session signs in.
+     */
+    customer: string;
+    /**
+     * The subscription the portal opens to.
+     */
+    subscription: string | null;
+    /**
+     * The page the portal links back to.
+     */
+    return_url: string | null;
+    /**
+     * The change the portal opens to, if any.
+     */
+    flow: BillingPortalSessionFlow | null;
+    /**
+     * The link that signs the customer in to the portal. It works once, until `expires_at`.
+     */
+    url: string;
+    /**
+     * When `url` expires if unused, as a Unix timestamp in milliseconds.
+     */
+    expires_at: number;
+};
+export type BillingPortalSessionFlow = {
+    /**
+     * `change_plan` opens the portal to confirm a plan change.
+     */
+    type: "change_plan";
+    /**
+     * The subscription to change.
+     */
+    subscription: string;
+    /**
+     * The price to switch to, or `null` to keep the current one.
+     */
+    price: string | null;
+    /**
+     * The quantity to switch to, or `null` to keep the current one.
+     */
+    quantity: number | null;
+    /**
+     * How a change that takes effect now is billed, or `null` for the default.
+     */
+    proration_behavior: SubscriptionProrationBehavior | null;
+    /**
+     * When the change takes effect, or `null` for the default.
+     */
+    apply_at: SubscriptionChangeApplyAt | null;
 };
 
-export type CheckoutAddressAutocompleteParams = {
-    input: string;
+export type CheckoutSessionDiscountCodeApplyParams = {
+    expand?: CheckoutSessionExpand;
+} & {
     /**
-     * Two-character uppercase ISO 3166-1 alpha-2 country code
+     * The discount code to apply.
      */
-    country?: CountryCode;
+    code: string;
 };
-export type CheckoutSessionPublicKeyParams = Record<PropertyKey, never>;
+export type CheckoutSessionDiscountCodeRemoveParams = {
+    expand?: CheckoutSessionExpand;
+};
 export type CheckoutSessionGetParams = {
     expand?: CheckoutSessionExpand;
 };
 export type CheckoutSessionUpdateParams = {
     expand?: CheckoutSessionExpand;
+} & {
     /**
-     * Amount in cents for this session. Mutually exclusive with `line_items`. Can only be used if the session was not created with line items.
+     * Whether the customer can enter discount codes.
      */
-    amount?: number | null;
+    allow_discount_codes?: boolean;
     /**
-     * The line items representing what is being purchased
+     * What the customer is buying, replacing the current line items. Include an existing line item's `id` to keep or change it.
      */
-    line_items?: (
+    line_items?: {
+        /**
+         * The ID of an existing line item to keep or change. Omit it to add a line item.
+         */
+        id?: string;
+        /**
+         * The ID of the [price](/api/prices) to use for this line item. Exactly one of `price` or `price_data` is required.
+         */
+        price?: string | null;
+        price_data?: LineItemPriceData | null;
+        /**
+         * The quantity of the line item. Required for a new line item.
+         */
+        quantity?: number | null;
+        /**
+         * Discounts or discount codes for this line item only.
+         */
+        discounts?: DiscountInput[] | null;
+    }[];
+    /**
+     * Discounts or discount codes for the whole session, replacing the current ones.
+     */
+    discounts?: (
         | {
               /**
-               * ID of existing line item to keep or update
+               * The ID of the discount to apply.
                */
-              id: string;
-              /**
-               * The ID of the [price](/api-reference/prices) to use for this line item.
-               */
-              price?: string | null;
-              /**
-               * The quantity of the line item.
-               */
-              quantity?: number | null;
-              /**
-               * An array of discount IDs to apply to this line item.
-               */
-              discounts?: string[] | null;
+              discount: string;
           }
         | {
               /**
-               * The ID of the [price](/api-reference/prices) to use for this line item.
+               * A discount code to apply. Case insensitive.
                */
-              price: string;
-              /**
-               * The quantity of the line item.
-               */
-              quantity: number;
-              /**
-               * An array of discount IDs to apply to this line item.
-               */
-              discounts?: string[] | null;
+              code: string;
           }
     )[];
     /**
-     * The customer's associated with the session.
+     * The session's customer.
      */
     customer?: string;
     /**
-     * The customer’s details entered in this session. When the session completes, the created customer will inherit these values.
+     * The customer's contact details.
      */
     customer_details?: {
         /**
-         * The customer‘s email address.
+         * The customer's email address.
          */
         email?: string | null;
         /**
-         * The customer‘s full name or business name.
+         * The customer's full name or business name.
          */
         name?: string | null;
         /**
-         * The customer‘s phone number.
+         * The customer's phone number.
          */
         phone?: string | null;
     };
     /**
-     * The session’s delivery information.
+     * The name, phone and address the order ships to.
      */
     shipping_details?: {
         name?: string | null;
@@ -3401,29 +5031,35 @@ export type CheckoutSessionUpdateParams = {
              */
             line1?: string | null;
             /**
-             * The second line of the address.
+             * The second line of the address, such as a unit or floor.
              */
             line2?: string | null;
             /**
-             * The city of the address.
+             * The city.
              */
             city?: string | null;
             /**
-             * The state or province of the address.
+             * The state or province.
              */
             state?: string | null;
             /**
-             * The postal or ZIP code of the address.
+             * The postal or ZIP code.
              */
             postal_code?: string | null;
             /**
-             * The country of the address.
+             * The country.
              */
             country?: CountryCode | null;
         };
     } | null;
+    shipping_address_collection?: ShippingAddressCollectionInput | null;
+    billing_details_collection?: BillingDetailsCollectionInput | null;
     /**
-     * The session’s billing information.
+     * Whether checkout collects the customer's phone number. Sessions that collect a shipping address ask for it there and save it as the shipping phone too.
+     */
+    phone_number_collection?: boolean;
+    /**
+     * The billing name and address.
      */
     billing_details?: {
         name?: string | null;
@@ -3433,44 +5069,46 @@ export type CheckoutSessionUpdateParams = {
              */
             line1?: string | null;
             /**
-             * The second line of the address.
+             * The second line of the address, such as a unit or floor.
              */
             line2?: string | null;
             /**
-             * The city of the address.
+             * The city.
              */
             city?: string | null;
             /**
-             * The state or province of the address.
+             * The state or province.
              */
             state?: string | null;
             /**
-             * The postal or ZIP code of the address.
+             * The postal or ZIP code.
              */
             postal_code?: string | null;
             /**
-             * The country of the address.
+             * The country.
              */
             country?: CountryCode | null;
         };
     } | null;
     /**
-     * The shipping options the customer can choose from. Replaces all existing shipping options. Omit or pass `null` to leave existing shipping options unchanged.
+     * The shipping options the customer can choose from, replacing the current ones. The first one is selected.
      */
     shipping_options?:
         | (
               | string
               | {
                     /**
-                     * The display name of the shipping rate, shown to customers.
+                     * The shipping rate's name, shown to customers.
                      */
                     display_name: string;
                     /**
-                     * The amount to charge, in cents.
+                     * The shipping cost, in cents.
+                     * @min 0
+                     * @max 2147483647
                      */
                     amount: number;
                     /**
-                     * The estimated range for how long shipping will take.
+                     * How long delivery is estimated to take.
                      */
                     delivery_estimate?: {
                         maximum?: {
@@ -3487,42 +5125,42 @@ export type CheckoutSessionUpdateParams = {
           )[]
         | null;
     /**
-     * The selected shipping rate, chosen from the session's shipping options. Pass `null` to clear the current selection.
+     * The shipping rate of the option the customer chose, or `null` to clear the choice.
      */
     shipping_rate?: string | null;
     /**
-     * Dual pricing settings for the checkout session. When present, card payments are charged above the session amount using this percentage, while non-card payment methods use the session amount as-is.
+     * Dual pricing on a one-off invoice's session that accepts bank payments. Card payments pay `total` plus `rate`, and bank payments pay `total`.
      */
     dual_pricing?: {
         /**
-         * The dual pricing rate as a percentage. For example, `3` represents 3%. This rate is applied only when the payment method type is `card`.
+         * The percentage card payments add, such as `3` for 3%.
          */
         rate: number;
     } | null;
     /**
-     * A [key-value store](/api-reference/metadata) that is attached to the object. Useful for storing miscellaneous structured data for your integration’s internal use.
+     * Your own [key-value data](/api/metadata) on the object.
      */
     metadata?: MetadataInput | null;
 };
 export type CheckoutSessionListParams = {
     expand?: CheckoutSessionExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | CheckoutSessionFilters
@@ -3540,35 +5178,43 @@ export type CheckoutSessionListParams = {
 };
 export type CheckoutSessionCreateParams = {
     expand?: CheckoutSessionExpand;
+} & {
     /**
-     * Amount in cents for this session. Mutually exclusive with `line_items` and `invoice`.
+     * Whether the customer can enter discount codes. Not allowed with `invoice`.
+     * @default false
      */
-    amount?: number | null;
+    allow_discount_codes?: boolean;
     /**
-     * The line items representing the products or services being purchased.
+     * What the customer is buying.
      */
     line_items?:
         | {
               /**
-               * The ID of the [price](/api-reference/prices) to use for this line item.
+               * The ID of the [price](/api/prices) to use for this line item. Exactly one of `price` or `price_data` is required.
                */
-              price: string;
+              price?: string | null;
+              price_data?: LineItemPriceData | null;
               /**
                * The quantity of the line item.
+               * @max 9999.9999
                */
               quantity: number;
               /**
-               * An array of discount IDs to apply to this line item.
+               * Discounts or discount codes for this line item only.
                */
-              discounts?: string[] | null;
+              discounts?: DiscountInput[] | null;
           }[]
         | null;
     /**
-     * Expandable. The customer associated with the checkout session.
+     * Discounts or discount codes for the whole session. Not allowed with `invoice`.
+     */
+    discounts?: DiscountInput[];
+    /**
+     * The session's customer. Without one, Bias creates a customer from `customer_details` when the session completes.
      */
     customer?: string;
     /**
-     * The customer’s details entered in this session. When the session completes, the created customer will inherit these values.
+     * The customer's contact details.
      */
     customer_details?: {
         email?: string | null;
@@ -3576,7 +5222,7 @@ export type CheckoutSessionCreateParams = {
         phone?: string | null;
     };
     /**
-     * The session’s delivery information.
+     * The name, phone and address the order ships to.
      */
     shipping_details?: {
         name?: string | null;
@@ -3587,44 +5233,52 @@ export type CheckoutSessionCreateParams = {
              */
             line1?: string | null;
             /**
-             * The second line of the address.
+             * The second line of the address, such as a unit or floor.
              */
             line2?: string | null;
             /**
-             * The city of the address.
+             * The city.
              */
             city?: string | null;
             /**
-             * The state or province of the address.
+             * The state or province.
              */
             state?: string | null;
             /**
-             * The postal or ZIP code of the address.
+             * The postal or ZIP code.
              */
             postal_code?: string | null;
             /**
-             * The country of the address.
+             * The country.
              */
             country?: CountryCode | null;
         };
     } | null;
+    shipping_address_collection?: ShippingAddressCollectionInput | null;
+    billing_details_collection?: BillingDetailsCollectionInput | null;
     /**
-     * Array of existing [shipping rate](/api-reference/shipping-rates) IDs or shipping rate objects to create.
+     * Whether checkout collects the customer's phone number. Sessions that collect a shipping address ask for it there and save it as the shipping phone too.
+     */
+    phone_number_collection?: boolean;
+    /**
+     * The shipping options the customer can choose from, as [shipping rate](/api/shipping-rates) IDs or new shipping rates. The first one is selected.
      */
     shipping_options?:
         | (
               | string
               | {
                     /**
-                     * The display name of the shipping rate, shown to customers.
+                     * The shipping rate's name, shown to customers.
                      */
                     display_name: string;
                     /**
-                     * The amount to charge, in cents.
+                     * The shipping cost, in cents.
+                     * @min 0
+                     * @max 2147483647
                      */
                     amount: number;
                     /**
-                     * The estimated range for how long shipping will take.
+                     * How long delivery is estimated to take.
                      */
                     delivery_estimate?: {
                         maximum?: {
@@ -3641,15 +5295,15 @@ export type CheckoutSessionCreateParams = {
           )[]
         | null;
     /**
-     * Expandable. The invoice this checkout session was created from.
+     * The invoice the session pays.
      */
     invoice?: string;
     /**
-     * Dual pricing settings for the checkout session. When present, card payments are charged above the session amount using this percentage, while non-card payment methods use the session amount as-is.
+     * Dual pricing on a one-off invoice's session that accepts bank payments. Card payments pay `total` plus `rate`, and bank payments pay `total`. Defaults to the rate in your invoice settings, and `null` turns it off.
      */
     dual_pricing?: {
         /**
-         * The dual pricing rate as a percentage. For example, `3` represents 3%. This rate is applied only when the payment method type is `card`.
+         * The percentage card payments add, such as `3` for 3%.
          */
         rate: number;
     } | null;
@@ -3659,21 +5313,41 @@ export type CheckoutSessionCreateParams = {
      */
     mode?: SessionMode;
     /**
-     * The payment method types to accept for this session.
+     * The payment method types the customer can pay with. Defaults to the ones enabled in your settings.
      */
-    payment_method_types?: ("card" | "us_bank_account")[];
+    payment_method_types?: ("card" | "us_bank_account" | "apple_pay")[];
     /**
      * @default auto
      */
     submit_label?: SessionSubmitLabel;
     /**
-     * The URL to redirect the customer to after the checkout session is completed.
+     * Where Bias Checkout sends the customer after the session completes.
      */
     success_url?: string | null;
+    /**
+     * Settings for the subscription a `subscription` mode session creates.
+     */
+    subscription_data?: {
+        /**
+         * Metadata for the subscription the session creates.
+         */
+        metadata?: MetadataInput | null;
+        /**
+         * The days of free trial the subscription starts with, from when the session completes. One-time prices are still charged at checkout.
+         * @min 1
+         * @max 730
+         */
+        trial_period_days?: number;
+    };
+    /**
+     * In `setup` mode, a subscription whose payment method the saved one replaces. The session's customer defaults to the subscription's, and an unpaid invoice is charged to the new payment method.
+     */
+    subscription?: string;
 };
 export type CheckoutSessionExpireParams = Record<PropertyKey, never>;
 export type CreditNoteCreateParams = {
     expand?: CreditNoteExpand;
+} & {
     /**
      * The invoice this credit note credits.
      */
@@ -3681,46 +5355,39 @@ export type CreditNoteCreateParams = {
     /**
      * The line items for this credit note.
      */
-    line_items: {
-        /**
-         * The display name for this credit note line item.
-         */
-        name: string;
-        /**
-         * Optional descriptive text for this credit note line item.
-         */
-        description?: string | null;
-        /**
-         * The pre-tax unit amount in cents being credited. Must be non-negative.
-         */
-        unit_amount: number;
-        /**
-         * The quantity being credited.
-         */
-        quantity: number;
-        /**
-         * The taxes to apply to this line item. If not provided, the credit note's default_taxes will be used.
-         */
-        taxes?: {
-            /**
-             * @max 100
-             */
-            percentage: number;
-            display_name: string;
-        }[];
-    }[];
+    line_items: CreditNoteLineItemCreate[];
     /**
-     * Default taxes to apply to all line items that don't specify their own taxes.
+     * Why the credit note is issued. Defaults to `other`.
+     */
+    reason?: CreditNoteReason;
+    /**
+     * The part to refund to the invoice's payments, newest first. Any part that can't be refunded becomes credit.
+     * @min 0
+     */
+    refund_amount?: number;
+    /**
+     * The part to add to the customer's balance.
+     * @min 0
+     */
+    credit_amount?: number;
+    /**
+     * The part settled outside Bias.
+     * @min 0
+     */
+    out_of_band_amount?: number;
+    /**
+     * The taxes applied to line items without their own.
      */
     default_taxes?: {
         /**
+         * @min 0
          * @max 100
          */
         percentage: number;
         display_name: string;
     }[];
     /**
-     * An optional memo describing the credit note.
+     * A memo shown in the credit note email.
      */
     memo?: string | null;
     metadata?: MetadataInput | null;
@@ -3728,22 +5395,22 @@ export type CreditNoteCreateParams = {
 export type CreditNoteListParams = {
     expand?: CreditNoteExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | CreditNoteFilters
@@ -3764,87 +5431,133 @@ export type CreditNoteGetParams = {
 };
 export type CreditNoteUpdateParams = {
     expand?: CreditNoteExpand;
+} & {
     /**
      * The line items for this credit note. Replaces all existing line items.
      */
-    line_items?: {
-        /**
-         * The display name for this credit note line item.
-         */
-        name: string;
-        /**
-         * Optional descriptive text for this credit note line item.
-         */
-        description?: string | null;
-        /**
-         * The pre-tax unit amount in cents being credited. Must be non-negative.
-         */
-        unit_amount: number;
-        /**
-         * The quantity being credited.
-         */
-        quantity: number;
-        /**
-         * The taxes to apply to this line item. If not provided, the credit note's default_taxes will be used.
-         */
-        taxes?: {
-            /**
-             * @max 100
-             */
-            percentage: number;
-            display_name: string;
-        }[];
-    }[];
+    line_items?: CreditNoteLineItemCreate[];
     /**
-     * Default taxes to apply to all line items that don't specify their own taxes.
+     * The taxes applied to line items without their own.
      */
     default_taxes?: {
         /**
+         * @min 0
          * @max 100
          */
         percentage: number;
         display_name: string;
     }[];
     /**
-     * An optional memo describing the credit note.
+     * A memo shown in the credit note email.
      */
     memo?: string | null;
     metadata?: MetadataInput | null;
 };
 export type CreditNoteVoidParams = Record<PropertyKey, never>;
-export type CustomerCreateParams = {
+export type CustomerBalanceTransactionCreateParams = {
+    expand?: CustomerBalanceTransactionExpand;
+} & {
     /**
-     * The customer‘s full name or business name.
+     * The customer whose balance to change.
      */
-    name?: string | null;
+    customer: string;
     /**
-     * The customer‘s email address.
+     * The change in cents: positive adds credit, negative adds an amount the customer owes.
      */
-    email?: string | null;
+    amount: number;
     /**
-     * The customer‘s phone number.
+     * An internal note.
      */
-    phone?: string | null;
+    description?: string | null;
     metadata?: MetadataInput | null;
 };
-export type CustomerListParams = {
+export type CustomerBalanceTransactionListParams = {
+    expand?: CustomerBalanceTransactionExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
+     */
+    filters?:
+        | CustomerBalanceTransactionFilters
+        | {
+              or: CustomerBalanceTransactionFilters[];
+          }
+        | {
+              and: (
+                  | CustomerBalanceTransactionFilters
+                  | {
+                        or: CustomerBalanceTransactionFilters[];
+                    }
+              )[];
+          };
+};
+export type CustomerBalanceTransactionGetParams = {
+    expand?: CustomerBalanceTransactionExpand;
+};
+export type CustomerBalanceTransactionUpdateParams = {
+    expand?: CustomerBalanceTransactionExpand;
+} & {
+    /**
+     * An internal note.
+     */
+    description?: string | null;
+    metadata?: MetadataInput | null;
+};
+export type CustomerCreateParams = {
+    /**
+     * The customer's full name or business name.
+     */
+    name?: string | null;
+    /**
+     * The customer's email address.
+     */
+    email?: string | null;
+    /**
+     * The customer's phone number.
+     */
+    phone?: string | null;
+    /**
+     * The customer's saved shipping recipient and address.
+     */
+    shipping_details?: ShippingDetailsInput | null;
+    /**
+     * The payment method charged for the customer's invoices and subscriptions that don't set their own `default_payment_method`. An unattached payment method is attached to the customer.
+     */
+    default_payment_method?: string | null;
+    metadata?: MetadataInput | null;
+};
+export type CustomerListParams = {
+    /**
+     * The ID of the object to list before, for [pagination](/api/pagination).
+     */
+    ending_before?: string;
+    /**
+     * The ID of the object to list after, for [pagination](/api/pagination).
+     */
+    starting_after?: string;
+    /**
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
+     * @min 1
+     * @max 1000
+     * @default 50
+     */
+    limit?: number;
+    /**
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | CustomerFilters
@@ -3864,63 +5577,127 @@ export type CustomerDeleteParams = Record<PropertyKey, never>;
 export type CustomerGetParams = Record<PropertyKey, never>;
 export type CustomerUpdateParams = {
     /**
-     * The customer‘s full name or business name.
+     * The customer's full name or business name.
      */
     name?: string | null;
     /**
-     * The customer‘s email address.
+     * The customer's email address.
      */
     email?: string | null;
     /**
-     * The customer‘s phone number.
+     * The customer's phone number.
      */
     phone?: string | null;
+    /**
+     * The customer's saved shipping recipient and address.
+     */
+    shipping_details?: ShippingDetailsInput | null;
+    /**
+     * The payment method charged for the customer's invoices and subscriptions that don't set their own `default_payment_method`. An unattached payment method is attached to the customer.
+     */
+    default_payment_method?: string | null;
     metadata?: MetadataInput | null;
 };
-export type DiscountCreateParams = {
-    expand?: DiscountExpand;
-    /**
-     * The discount’s name as shown to customers.
-     */
-    name: string;
-    /**
-     * The flat rate discount amount in cents
-     */
-    amount_off?: number | null;
-    /**
-     * The percentage discount amount (e.g. 15 for 15%)
-     */
-    percent_off?: number | null;
-    /**
-     * Customer-redeemable code that can be used to apply this coupon to an order.
-     */
-    promotion_code?: string | null;
-    /**
-     * Expandable. The products this discount applies to. When null, applies to all products.
-     */
-    applies_to?: string[] | null;
-    metadata?: MetadataInput | null;
+export type AppliedDiscountGetParams = {
+    expand?: AppliedDiscountExpand;
 };
-export type DiscountListParams = {
-    expand?: DiscountExpand;
+export type AppliedDiscountListParams = {
+    expand?: AppliedDiscountExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
+    filters?:
+        | AppliedDiscountFilters
+        | {
+              or: AppliedDiscountFilters[];
+          }
+        | {
+              and: (
+                  | AppliedDiscountFilters
+                  | {
+                        or: AppliedDiscountFilters[];
+                    }
+              )[];
+          };
+};
+export type DiscountCreateParams = {
+    expand?: DiscountExpand;
+} & {
+    /**
+     * The discount's name as shown to customers.
+     */
+    name: string;
+    /**
+     * The code customers enter to redeem the discount. Case insensitive.
+     */
+    code?: string | null;
+    /**
+     * Whether customers can redeem the code.
+     * @default true
+     */
+    active?: boolean;
+    /**
+     * The amount off, in cents.
+     */
+    amount_off?: number | null;
+    /**
+     * The percentage off, such as `15` for 15%.
+     */
+    percent_off?: number | null;
+    /**
+     * When the code expires, in milliseconds since the Unix epoch.
+     */
+    expires_at?: number | null;
+    /**
+     * How many times the code can be redeemed.
+     */
+    max_redemptions?: number | null;
+    /**
+     * The smallest order, before discounts, the code applies to, in cents.
+     */
+    minimum_amount?: number | null;
+    /**
+     * Whether the code works only on a customer's first purchase.
+     * @default false
+     */
+    first_purchase_only?: boolean;
+    /**
+     * Whether each customer can redeem the code only once.
+     * @default false
+     */
+    once_per_customer?: boolean;
+    /**
+     * The IDs of the products the discount applies to. Without them, it applies to all products.
+     */
+    applies_to?: string[] | null;
+    metadata?: MetadataInput | null;
+};
+export type DiscountListParams = {
+    expand?: DiscountExpand;
+    ending_before?: string;
+    starting_after?: string;
+    /**
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
+     * @min 1
+     * @max 1000
+     * @default 50
+     */
+    limit?: number;
     filters?:
         | DiscountFilters
         | {
@@ -3941,14 +5718,15 @@ export type DiscountGetParams = {
 };
 export type DiscountUpdateParams = {
     expand?: DiscountExpand;
+} & {
     /**
-     * The discount’s name as shown to customers.
+     * The discount's name as shown to customers.
      */
     name?: string;
     /**
-     * Customer-redeemable code that can be used to apply this coupon to an order.
+     * Whether customers can redeem the code.
      */
-    promotion_code?: string | null;
+    active?: boolean;
     metadata?: MetadataInput | null;
 };
 export type DisputeGetParams = {
@@ -3956,36 +5734,37 @@ export type DisputeGetParams = {
 };
 export type DisputeUpdateParams = {
     expand?: DisputeExpand;
+} & {
     /**
      * @example [object Object]
      */
     evidence?: {
         /**
-         * Server or user activity logs demonstrating customer access or download of the purchased digital service or product. Include IP addresses, timestamps, and detailed recorded activity.
+         * Activity logs showing the customer accessed or downloaded the digital product or service.
          */
         access_activity_log?: string | null;
         /**
-         * The billing address provided by the customer.
+         * The customer's billing address.
          */
         billing_address?: string | null;
         /**
-         * Expandable. Your subscription cancellation policy, as presented to the customer.
+         * Your cancellation policy, as shown to the customer.
          */
         cancellation_policy?: string | null;
         /**
-         * Explanation of how and when the customer was shown your refund or cancellation policy before purchase.
+         * How and when the customer was shown your cancellation policy.
          */
         cancellation_policy_disclosure?: string | null;
         /**
-         * Justification for why the customer's subscription was not canceled.
+         * Why the customer's subscription wasn't canceled.
          */
         cancellation_rebuttal?: string | null;
         /**
-         * Expandable. Relevant communication with the customer, such as emails proving product receipt, usage, or satisfaction.
+         * Communication with the customer, such as emails showing they received or used the product.
          */
         customer_communication?: string | null;
         /**
-         * The customer's email address.
+         * The customer's email.
          */
         customer_email?: string | null;
         /**
@@ -3993,119 +5772,127 @@ export type DisputeUpdateParams = {
          */
         customer_name?: string | null;
         /**
-         * The IP address used by the customer during the purchase.
+         * The customer's IP address at purchase.
          */
         customer_purchase_ip?: string | null;
         /**
-         * Expandable. Document or contract displaying the customer's signature.
+         * A document or contract the customer signed.
          */
         customer_signature?: string | null;
         /**
-         * Expandable. Documentation uniquely identifying the prior charge, such as a receipt or shipping label. Pair with a similar document from the disputed payment to prove that transactions are separate.
+         * A document identifying the earlier charge, such as a receipt or shipping label.
          */
         duplicate_charge_documentation?: string | null;
         /**
-         * Explanation of the differences between the disputed charge and the apparent duplicate prior charge.
+         * How the disputed charge differs from the earlier one.
          */
         duplicate_charge_explanation?: string | null;
         /**
-         * The payment ID for the prior charge that appears to be a duplicate of the disputed charge.
+         * The earlier payment the disputed charge appears to duplicate.
          */
         duplicate_payment?: string | null;
         /**
-         * Category of product or service purchased.
+         * The kind of product or service sold.
          */
         product_category?:
             | (("physical" | "digital" | "offline_service" | "event" | "booking") | string)
             | null;
         /**
-         * Description of the product or service sold.
+         * The product or service sold.
          */
         product_description?: string | null;
         /**
-         * Expandable. Receipt or message sent to the customer notifying them of the charge.
+         * The receipt sent to the customer.
          */
         receipt?: string | null;
         /**
-         * Expandable. Your refund policy, as shown to the customer.
+         * Your refund policy, as shown to the customer.
          */
         refund_policy?: string | null;
         /**
-         * Documentation showing the customer was presented with your refund policy before purchase.
+         * How and when the customer was shown your refund policy.
          */
         refund_policy_disclosure?: string | null;
         /**
-         * Justification for why the customer is not entitled to a refund.
+         * Why the customer isn't owed a refund.
          */
         refund_refusal_explanation?: string | null;
         /**
-         * Expandable. Your terms and conditions, as presented to the customer.
+         * Your terms and conditions, as shown to the customer.
          */
         terms_and_conditions?: string | null;
         /**
-         * Date the customer received or began receiving the purchased service, in a clear human-readable format.
+         * When the customer received or started receiving the service.
          */
         service_date?: string | null;
         /**
-         * Expandable. Proof of service provided to the customer, such as a signed contract or work order.
+         * Proof the service was provided, such as a signed contract or work order.
          */
         service_documentation?: string | null;
         /**
-         * The address to which a physical product was shipped. Include complete address information when possible.
+         * The address the product was shipped to.
          */
         shipping_address?: string | null;
         /**
-         * The delivery service(s) used to ship the physical product. Separate multiple carriers with commas.
+         * The carriers that shipped the product, separated by commas.
          */
         shipping_carrier?: string | null;
         /**
-         * Date the physical product began its route to the shipping address, in a clear human-readable format.
+         * When the product shipped.
          */
         shipping_date?: string | null;
         /**
-         * Expandable. Proof of product shipment to the customer's provided address, such as a shipment receipt or shipping label. Should show the full shipping address if possible.
+         * Proof the product shipped to the customer's address, such as a shipping label.
          */
         shipping_documentation?: string | null;
         /**
-         * Tracking number(s) for the physical product from the delivery service. Separate multiple numbers with commas.
+         * The shipment's tracking numbers, separated by commas.
          */
         shipping_tracking_number?: string | null;
         /**
-         * Expandable. Any additional evidence or statements.
+         * Any other evidence.
          */
         uncategorized_file?: string | null;
         /**
-         * Any additional evidence or statements in text form.
+         * Any other evidence, as text.
          */
         uncategorized_text?: string | null;
         /**
-         * The reason you should win this dispute.
+         * Why you should win the dispute.
          */
         win_reason?: (("withdrawn" | "refunded" | "not_fraudulent") | string) | null;
     };
     metadata?: MetadataInput | null;
     /**
-     * Submit the provided dispute evidence to the cardholder’s bank. Once submitted, you will not be able to update the dispute evidence.
+     * Whether to submit the evidence to the cardholder's bank. Submitted evidence can't be changed.
+     * @default false
      */
     submit?: boolean;
+    /**
+     * Whether to accept the loss instead of contesting the dispute. It can be changed while the dispute is `needs_response` or `under_review`.
+     */
+    loss_accepted?: boolean;
 };
 export type DisputeListParams = {
     expand?: DisputeExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
+    /**
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
+     */
     filters?:
         | DisputeFilters
         | {
@@ -4126,26 +5913,26 @@ export type EventGetParams = {
 export type EventListParams = {
     expand?: EventExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Stream events matching the provided parameters as they are created. If true, the response will be a stream of events, separated by a newline. Space characters are sent periodically to keep the stream alive.
+     * Streams matching events as they're created, as newline-separated event objects.
      */
     stream?: boolean;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | EventFilters
@@ -4173,22 +5960,22 @@ export type FileUpdateParams = {
 export type FileListParams = {
     expand?: FileExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | FileFilters
@@ -4210,15 +5997,16 @@ export type FileCreateParams = {
      */
     file: (typeof window.File)["prototype"];
     /**
-     * The file’s intended use.
+     * The file's intended use.
      */
     purpose: FilePurpose;
 };
 export type FileViewParams = Record<PropertyKey, never>;
 export type InvoiceCreateParams = {
     expand?: InvoiceExpand;
+} & {
     /**
-     * The customer who this invoice is for.
+     * The customer to bill.
      */
     customer: string;
     /**
@@ -4230,23 +6018,23 @@ export type InvoiceCreateParams = {
          */
         line1?: string | null;
         /**
-         * The second line of the address.
+         * The second line of the address, such as a unit or floor.
          */
         line2?: string | null;
         /**
-         * The city of the address.
+         * The city.
          */
         city?: string | null;
         /**
-         * The state or province of the address.
+         * The state or province.
          */
         state?: string | null;
         /**
-         * The postal or ZIP code of the address.
+         * The postal or ZIP code.
          */
         postal_code?: string | null;
         /**
-         * The country of the address.
+         * The country.
          */
         country?: CountryCode | null;
     } | null;
@@ -4271,23 +6059,23 @@ export type InvoiceCreateParams = {
              */
             line1?: string | null;
             /**
-             * The second line of the address.
+             * The second line of the address, such as a unit or floor.
              */
             line2?: string | null;
             /**
-             * The city of the address.
+             * The city.
              */
             city?: string | null;
             /**
-             * The state or province of the address.
+             * The state or province.
              */
             state?: string | null;
             /**
-             * The postal or ZIP code of the address.
+             * The postal or ZIP code.
              */
             postal_code?: string | null;
             /**
-             * The country of the address.
+             * The country.
              */
             country?: CountryCode | null;
         } | null;
@@ -4295,91 +6083,64 @@ export type InvoiceCreateParams = {
     /**
      * The line items for this invoice.
      */
-    line_items: (
-        | {
-              /**
-               * Specifies this as a catalog-priced line item.
-               */
-              type: "catalog";
-              /**
-               * The quantity of this item.
-               */
-              quantity: number;
-              /**
-               * The discounts to apply to this line item.
-               */
-              discounts?: string[];
-              /**
-               * The taxes to apply to this line item. If not provided, the invoice's default_taxes will be used.
-               */
-              taxes?: {
-                  /**
-                   * @max 100
-                   */
-                  percentage: number;
-                  display_name: string;
-              }[];
-              /**
-               * The ID of the catalog price for this line item.
-               */
-              price: string;
-              /**
-               * Optional descriptive text for this line item.
-               */
-              description?: string | null;
-          }
-        | {
-              /**
-               * Specifies this as a one-off (custom) line item.
-               */
-              type: "custom";
-              /**
-               * The quantity of this item.
-               */
-              quantity: number;
-              /**
-               * The discounts to apply to this line item.
-               */
-              discounts?: string[];
-              /**
-               * The taxes to apply to this line item. If not provided, the invoice's default_taxes will be used.
-               */
-              taxes?: {
-                  /**
-                   * @max 100
-                   */
-                  percentage: number;
-                  display_name: string;
-              }[];
-              /**
-               * The display name for a one-off line item.
-               */
-              name: string;
-              /**
-               * Optional descriptive text for this line item.
-               */
-              description?: string | null;
-              /**
-               * The unit amount in cents for a one-off line item.
-               */
-              unit_amount: number;
-          }
-    )[];
+    line_items: {
+        /**
+         * The ID of the [price](/api/prices) to use for this line item. Exactly one of `price` or `price_data` is required.
+         */
+        price?: string | null;
+        price_data?: LineItemPriceData | null;
+        /**
+         * The quantity of the line item.
+         * @max 9999.9999
+         */
+        quantity: number;
+        /**
+         * The line's description.
+         */
+        description?: string | null;
+        /**
+         * The discounts or discount codes to apply to the line.
+         */
+        discounts?: DiscountInput[] | null;
+        /**
+         * The line's taxes. Defaults to the invoice's `default_taxes`.
+         */
+        taxes?: {
+            /**
+             * @min 0
+             * @max 100
+             */
+            percentage: number;
+            display_name: string;
+        }[];
+    }[];
+    /**
+     * The discounts or discount codes to apply to this invoice.
+     */
+    discounts?: DiscountInput[];
     /**
      * The due date for this invoice as a Unix timestamp in milliseconds.
      */
     due_at?: number | null;
     /**
-     * The number of days until the invoice is due. When the invoice is finalized, this will be used to calculate the due_at if set.
+     * The number of days after finalization that the invoice is due.
      */
     days_until_due?: number | null;
+    /**
+     * How the invoice is paid. Defaults to `send_invoice`.
+     */
+    collection_method?: InvoiceCollectionMethod;
+    /**
+     * The saved payment method charged when the invoice is collected automatically. When null, the customer's `default_payment_method` is charged.
+     */
+    default_payment_method?: string | null;
     metadata?: MetadataInput | null;
     /**
      * The IDs of files to attach to this invoice.
      */
     attachments?: string[] | null;
     /**
-     * Internal memo for the invoice.
+     * A memo displayed on the invoice.
      */
     memo?: string | null;
     /**
@@ -4387,16 +6148,17 @@ export type InvoiceCreateParams = {
      */
     footer?: string | null;
     /**
-     * Additional customer-visible fields to include on the invoice.
+     * Label-value pairs displayed on the invoice.
      */
     custom_fields?: {
         [key: string]: any;
     } | null;
     /**
-     * Default taxes to apply to all line items that don't specify their own taxes.
+     * The taxes applied to line items without their own.
      */
     default_taxes?: {
         /**
+         * @min 0
          * @max 100
          */
         percentage: number;
@@ -4406,22 +6168,22 @@ export type InvoiceCreateParams = {
 export type InvoiceListParams = {
     expand?: InvoiceExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | InvoiceFilters
@@ -4443,6 +6205,7 @@ export type InvoiceGetParams = {
 };
 export type InvoiceUpdateParams = {
     expand?: InvoiceExpand;
+} & {
     /**
      * The ID of the customer for this invoice.
      */
@@ -4456,23 +6219,23 @@ export type InvoiceUpdateParams = {
          */
         line1?: string | null;
         /**
-         * The second line of the address.
+         * The second line of the address, such as a unit or floor.
          */
         line2?: string | null;
         /**
-         * The city of the address.
+         * The city.
          */
         city?: string | null;
         /**
-         * The state or province of the address.
+         * The state or province.
          */
         state?: string | null;
         /**
-         * The postal or ZIP code of the address.
+         * The postal or ZIP code.
          */
         postal_code?: string | null;
         /**
-         * The country of the address.
+         * The country.
          */
         country?: CountryCode | null;
     } | null;
@@ -4497,23 +6260,23 @@ export type InvoiceUpdateParams = {
              */
             line1?: string | null;
             /**
-             * The second line of the address.
+             * The second line of the address, such as a unit or floor.
              */
             line2?: string | null;
             /**
-             * The city of the address.
+             * The city.
              */
             city?: string | null;
             /**
-             * The state or province of the address.
+             * The state or province.
              */
             state?: string | null;
             /**
-             * The postal or ZIP code of the address.
+             * The postal or ZIP code.
              */
             postal_code?: string | null;
             /**
-             * The country of the address.
+             * The country.
              */
             country?: CountryCode | null;
         } | null;
@@ -4521,91 +6284,65 @@ export type InvoiceUpdateParams = {
     /**
      * The line items for this invoice. Replaces all existing line items.
      */
-    line_items?: (
-        | {
-              /**
-               * Specifies this as a catalog-priced line item.
-               */
-              type: "catalog";
-              /**
-               * The quantity of this item.
-               */
-              quantity: number;
-              /**
-               * The discounts to apply to this line item.
-               */
-              discounts?: string[];
-              /**
-               * The taxes to apply to this line item. If not provided, the invoice's default_taxes will be used.
-               */
-              taxes?: {
-                  /**
-                   * @max 100
-                   */
-                  percentage: number;
-                  display_name: string;
-              }[];
-              /**
-               * The ID of the catalog price for this line item.
-               */
-              price: string;
-              /**
-               * Optional descriptive text for this line item.
-               */
-              description?: string | null;
-          }
-        | {
-              /**
-               * Specifies this as a one-off (custom) line item.
-               */
-              type: "custom";
-              /**
-               * The quantity of this item.
-               */
-              quantity: number;
-              /**
-               * The discounts to apply to this line item.
-               */
-              discounts?: string[];
-              /**
-               * The taxes to apply to this line item. If not provided, the invoice's default_taxes will be used.
-               */
-              taxes?: {
-                  /**
-                   * @max 100
-                   */
-                  percentage: number;
-                  display_name: string;
-              }[];
-              /**
-               * The display name for a one-off line item.
-               */
-              name: string;
-              /**
-               * Optional descriptive text for this line item.
-               */
-              description?: string | null;
-              /**
-               * The unit amount in cents for a one-off line item.
-               */
-              unit_amount: number;
-          }
-    )[];
+    line_items?: {
+        /**
+         * The ID of the [price](/api/prices) to use for this line item. Exactly one of `price` or `price_data` is required.
+         */
+        price?: string | null;
+        price_data?: LineItemPriceData | null;
+        /**
+         * The quantity of the line item.
+         * @max 9999.9999
+         */
+        quantity: number;
+        /**
+         * The line's description.
+         */
+        description?: string | null;
+        /**
+         * The discounts or discount codes to apply to the line.
+         */
+        discounts?: DiscountInput[] | null;
+        /**
+         * The line's taxes. Defaults to the invoice's `default_taxes`.
+         */
+        taxes?: {
+            /**
+             * @min 0
+             * @max 100
+             */
+            percentage: number;
+            display_name: string;
+        }[];
+        /**
+         * The existing line item this one replaces.
+         */
+        id?: string;
+    }[];
+    /**
+     * The discounts or discount codes to apply to this invoice. Replaces the existing discounts.
+     */
+    discounts?: DiscountInput[];
     /**
      * The due date for this invoice as a Unix timestamp in milliseconds.
      */
     due_at?: number | null;
     /**
-     * The number of days until the invoice is due. When the invoice is finalized, this will be used to calculate the due_at if set.
+     * The number of days after finalization that the invoice is due.
      */
     days_until_due?: number | null;
+    collection_method?: InvoiceCollectionMethod;
+    /**
+     * The saved payment method charged when the invoice is collected automatically. When null, the customer's `default_payment_method` is charged. Setting it on an open `charge_automatically` invoice charges it immediately.
+     */
+    default_payment_method?: string | null;
     metadata?: MetadataInput | null;
     /**
      * The IDs of files to attach to this invoice. Replaces all existing attachments.
      */
     attachments?: string[] | null;
     /**
-     * Internal memo for the invoice.
+     * A memo displayed on the invoice.
      */
     memo?: string | null;
     /**
@@ -4613,16 +6350,17 @@ export type InvoiceUpdateParams = {
      */
     footer?: string | null;
     /**
-     * Additional customer-visible fields to include on the invoice.
+     * Label-value pairs displayed on the invoice.
      */
     custom_fields?: {
         [key: string]: any;
     } | null;
     /**
-     * Default taxes to apply to all line items that don't specify their own taxes. Only updateable on draft invoices.
+     * The taxes applied to line items without their own.
      */
     default_taxes?: {
         /**
+         * @min 0
          * @max 100
          */
         percentage: number;
@@ -4636,29 +6374,33 @@ export type InvoicePdfParams = Record<PropertyKey, never>;
 export type InvoiceReceiptParams = Record<PropertyKey, never>;
 export type InvoiceSendParams = {
     /**
-     * Email address to send the invoice notification to. Overrides the invoice customer's email. Falls back to the customer's email when omitted.
+     * The email address to send the invoice to. Defaults to the customer's email.
      */
     email?: string | null;
 };
 export type InvoiceVoidParams = Record<PropertyKey, never>;
 export type PaymentMethodGetParams = {
     /**
-     * Optional object that allows you to [expand](/api-reference/expansion) certain ID fields to include related resources.
+     * Related objects to [expand](/api/expansion) in the response.
      */
     expand?: {
-        customer?: boolean | CustomerExpand;
+        customer?: (boolean | CustomerExpand) | null;
     };
 };
 export type PaymentMethodUpdateParams = {
-    expand?: {
-        customer?: boolean | CustomerExpand;
-    };
     /**
-     * Billing information for the payment method
+     * Related objects to [expand](/api/expansion) in the response.
+     */
+    expand?: {
+        customer?: (boolean | CustomerExpand) | null;
+    };
+} & {
+    /**
+     * Billing details for the payment method.
      */
     billing_details?: {
         /**
-         * The cardholder’s billing address
+         * The billing address.
          */
         address?: {
             /**
@@ -4666,68 +6408,65 @@ export type PaymentMethodUpdateParams = {
              */
             line1?: string | null;
             /**
-             * The second line of the address.
+             * The second line of the address, such as a unit or floor.
              */
             line2?: string | null;
             /**
-             * The city of the address.
+             * The city.
              */
             city?: string | null;
             /**
-             * The state or province of the address.
+             * The state or province.
              */
             state?: string | null;
             /**
-             * The postal or ZIP code of the address.
+             * The postal or ZIP code.
              */
             postal_code?: string | null;
             /**
-             * The country of the address.
+             * The country.
              */
             country?: CountryCode | null;
         };
         /**
-         * The cardholder’s name
+         * The billing name.
          */
         name?: string | null;
         /**
-         * The cardholder’s email address
+         * The billing email address.
          */
         email?: string | null;
-        /**
-         * The cardholder’s phone number
-         */
-        phone?: string | null;
     };
     /**
-     * The customer to associate with the payment method
+     * The customer the payment method belongs to.
      */
     customer?: string | null;
+    allow_redisplay?: PaymentMethodAllowRedisplay;
 };
 export type PaymentMethodListParams = {
     /**
-     * Optional object that allows you to [expand](/api-reference/expansion) certain ID fields to include related resources.
+     * Related objects to [expand](/api/expansion) in the response.
      */
     expand?: {
-        customer?: boolean | CustomerExpand;
+        customer?: (boolean | CustomerExpand) | null;
     };
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | PaymentMethodFilters
@@ -4746,8 +6485,10 @@ export type PaymentMethodListParams = {
 export type PaymentMethodDeactivateParams = Record<PropertyKey, never>;
 export type PaymentCreateParams = {
     expand?: PaymentExpand;
+} & {
     /**
-     * The amount to charge, in USD cents. Required unless an `invoice` or checkout session is provided, in which case the amount defaults to the invoice total or remaining session amount.
+     * The amount to charge, in cents. With `invoice`, it's the invoice's remaining balance and can be omitted.
+     * @min 0
      */
     amount?: number;
     /**
@@ -4756,49 +6497,103 @@ export type PaymentCreateParams = {
      */
     capture_method?: "automatic" | "manual";
     /**
-     * The customer to associate with the payment.
+     * The payment's customer.
      */
     customer?: string | null;
     /**
-     * A description of the payment’s purpose.
+     * What the payment is for.
      */
     description?: string | null;
     /**
-     * The invoice to associate with the payment.
+     * The invoice the payment pays.
      */
     invoice?: string | null;
     /**
-     * A [key-value store](/api-reference/metadata) that is attached to the object. Useful for storing miscellaneous structured data for your integration’s internal use.
+     * Your own [key-value data](/api/metadata) on the object.
      */
     metadata?: MetadataInput | null;
     /**
-     * The payment method to charge. Can be the ID of an existing payment method or an object containing payment method details.
+     * The customer's authorization for future debits, recorded as a [mandate](/api/mandates). Required when saving a bank account with `setup_future_usage`, and accepted only then.
+     */
+    mandate_data?: {
+        /**
+         * Proof that the customer authorized the debits.
+         */
+        customer_acceptance:
+            | {
+                  /**
+                   * The customer accepted on a website or app.
+                   */
+                  type: "online";
+                  /**
+                   * When the customer authorized the debits. Defaults to now.
+                   * @min -8640000000000000
+                   * @max 8640000000000000
+                   */
+                  accepted_at?: number;
+                  /**
+                   * The customer's IP address when they authorized the debits. Required.
+                   */
+                  ip_address?: string;
+                  /**
+                   * The customer's browser user agent when they authorized the debits. Required.
+                   */
+                  user_agent?: string;
+              }
+            | {
+                  /**
+                   * You collected the authorization another way, such as in writing.
+                   */
+                  type: "offline";
+                  /**
+                   * When the customer authorized the debits. Defaults to now.
+                   * @min -8640000000000000
+                   * @max 8640000000000000
+                   */
+                  accepted_at?: number;
+              };
+        /**
+         * The authorization the customer agreed to. Defaults to Bias's standard ACH authorization.
+         */
+        authorization_text?: string;
+    };
+    /**
+     * Whether the customer is absent, such as for a renewal or a delayed charge. Requires a saved payment method, and `true` requires one saved with `setup_future_usage: off_session`. Defaults to `true` for a saved payment method, unless it was saved with `on_session`.
+     */
+    off_session?: boolean;
+    /**
+     * Whether the payment is one in a series charged on a fixed schedule, such as your own subscription renewals. Charges made as needed aren't recurring. Requires `off_session: true`.
+     * @default false
+     */
+    recurring?: boolean;
+    /**
+     * The payment method to charge: a saved payment method's ID, or new payment method details.
      */
     payment_method: string | PaymentMethodCreate;
     /**
-     * A statement descriptor for the payment. **This property overrides the default descriptor**. It must begin with your business name or storefront domain. Include only latin characters, exlcuding `<`, `>`, `\`, `'`, `"`, `*`.
+     * Overrides your default statement descriptor. It should start with your business name or domain, in printable ASCII without `<`, `>`, `\`, `'`, `"` or `*`.
      */
     statement_descriptor?: string | null;
 };
 export type PaymentListParams = {
     expand?: PaymentExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | PaymentFilters
@@ -4819,14 +6614,16 @@ export type PaymentGetParams = {
 };
 export type PaymentUpdateParams = {
     expand?: PaymentExpand;
+} & {
     metadata?: MetadataInput | null;
 };
 export type PaymentCaptureParams = Record<PropertyKey, never>;
 export type PaymentCancelParams = Record<PropertyKey, never>;
 export type PriceCreateParams = {
     expand?: PriceExpand;
+} & {
     /**
-     * The product this price belongs to
+     * The ID of the product the price is for.
      */
     product: string;
     /**
@@ -4834,39 +6631,44 @@ export type PriceCreateParams = {
      */
     active?: boolean | null;
     /**
-     * A short description of the price for internal use. Price descriptions are not shown to customers.
+     * An internal name for the price.
      */
-    description?: string | null;
+    name?: string | null;
     /**
-     * The price in cents
+     * The amount in cents.
+     * @min 0
+     * @max 2147483647
      */
     amount: number;
     /**
-     * The price type.
-     * @default one_time
+     * `one_time` for a single purchase, or `recurring` for a subscription. Defaults to `recurring` when `recurring` is set, and `one_time` otherwise.
      */
-    type?: "one_time";
+    type?: "one_time" | "recurring";
+    /**
+     * The billing period. Required for `recurring` prices.
+     */
+    recurring?: PriceRecurringInput | null;
     metadata?: MetadataInput | null;
 };
 export type PriceListParams = {
     expand?: PriceExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | PriceFilters
@@ -4887,32 +6689,39 @@ export type PriceGetParams = {
 };
 export type PriceUpdateParams = {
     expand?: PriceExpand;
+} & {
     /**
      * Whether the price can be used for new purchases.
      */
     active?: boolean;
     /**
-     * A short description of the price for internal use. Price descriptions are not shown to customers.
+     * An internal name for the price.
      */
-    description?: string | null;
+    name?: string | null;
     metadata?: MetadataInput | null;
 };
 export type ProductCreateParams = {
     expand?: ProductExpand;
+} & {
     /**
      * The product's name.
      */
     name: string;
     /**
-     * An optional description of the product.
+     * The product's description.
      */
     description?: string | null;
+    /**
+     * The product's stock keeping unit (SKU).
+     */
+    sku?: string | null;
+    attributes?: ProductAttributes;
     /**
      * Whether the product can be used for new purchases.
      */
     active?: boolean | null;
     /**
-     * Visual media representing the product.
+     * The IDs of `product_image` files to show for the product.
      */
     images?: string[] | null;
     metadata?: MetadataInput | null;
@@ -4920,22 +6729,22 @@ export type ProductCreateParams = {
 export type ProductListParams = {
     expand?: ProductExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | ProductFilters
@@ -4957,24 +6766,33 @@ export type ProductGetParams = {
 };
 export type ProductUpdateParams = {
     expand?: ProductExpand;
+} & {
     /**
      * The product's name.
      */
     name?: string;
     /**
-     * An optional description of the product.
+     * The product's description.
      */
     description?: string | null;
+    /**
+     * The product's stock keeping unit (SKU).
+     */
+    sku?: string | null;
+    /**
+     * The product's attributes, replacing the existing ones.
+     */
+    attributes?: ProductAttributes;
     /**
      * Whether the product can be used for new purchases.
      */
     active?: boolean;
     /**
-     * The ID of the default price for this product.
+     * The ID of one of the product's active prices to make its `default_price`.
      */
     default_price?: string | null;
     /**
-     * Visual media representing the product.
+     * The IDs of `product_image` files to show for the product.
      */
     images?: string[] | null;
     metadata?: MetadataInput | null;
@@ -4985,22 +6803,22 @@ export type RefundGetParams = {
 export type RefundListParams = {
     expand?: RefundExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | RefundFilters
@@ -5018,30 +6836,80 @@ export type RefundListParams = {
 };
 export type RefundCreateParams = {
     expand?: RefundExpand;
+} & {
     /**
-     * The payment to refund. Must have a status of `succeeded`.
+     * The `succeeded` payment to refund.
      */
     payment: string;
     /**
-     * The amount to refund. Defaults to the full amount of the payment if omitted. Must be less than or equal to the payment’s `amount_refunded` subtracted from the payment’s `amount_received`.
+     * The amount to refund, in cents, up to what's left to refund. Defaults to all of it.
      */
     amount?: number;
 };
 export type RequestGetParams = {
     expand?: RequestExpand;
 };
+export type MandateCreateParams = {
+    /**
+     * The saved bank account the customer authorized debits from.
+     */
+    payment_method: string;
+    customer_acceptance: MandateCustomerAcceptanceInput;
+    /**
+     * The authorization the customer agreed to, exactly as they saw it. It should state that debits can recur, how amounts and dates are set, and how to revoke it.
+     */
+    authorization_text: string;
+};
+export type MandateListParams = {
+    /**
+     * The ID of the object to list before, for [pagination](/api/pagination).
+     */
+    ending_before?: string;
+    /**
+     * The ID of the object to list after, for [pagination](/api/pagination).
+     */
+    starting_after?: string;
+    /**
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
+     * @min 1
+     * @max 1000
+     * @default 50
+     */
+    limit?: number;
+    /**
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
+     */
+    filters?:
+        | MandateFilters
+        | {
+              or: MandateFilters[];
+          }
+        | {
+              and: (
+                  | MandateFilters
+                  | {
+                        or: MandateFilters[];
+                    }
+              )[];
+          };
+};
+export type MandateGetParams = Record<PropertyKey, never>;
+export type MandateRevokeParams = Record<PropertyKey, never>;
 export type ShippingRateCreateParams = {
     expand?: ShippingRateExpand;
+} & {
     /**
-     * The display name of the shipping rate, shown to customers.
+     * The shipping rate's name, shown to customers.
      */
     display_name: string;
     /**
-     * The amount to charge, in cents.
+     * The shipping cost, in cents.
+     * @min 0
+     * @max 2147483647
      */
     amount: number;
     /**
-     * The estimated range for how long shipping will take.
+     * How long delivery is estimated to take.
      */
     delivery_estimate?: {
         maximum?: {
@@ -5058,22 +6926,22 @@ export type ShippingRateCreateParams = {
 export type ShippingRateListParams = {
     expand?: ShippingRateExpand;
     /**
-     * A cursor for use in pagination. `ending_before` is an object ID that results will end before. Used to move backward through the list.
+     * The ID of the object to list before, for [pagination](/api/pagination).
      */
     ending_before?: string;
     /**
-     * A cursor for use in pagination. `starting_after` is an object ID that results will start after. Used to move forward through the list.
+     * The ID of the object to list after, for [pagination](/api/pagination).
      */
     starting_after?: string;
     /**
-     * Maximum number of objects to return.
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
      * @min 1
      * @max 1000
      * @default 50
      */
     limit?: number;
     /**
-     * Filters to apply to the list. Combine multiple conditions with `and` and `or`.
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
      */
     filters?:
         | ShippingRateFilters
@@ -5094,16 +6962,17 @@ export type ShippingRateGetParams = {
 };
 export type ShippingRateUpdateParams = {
     expand?: ShippingRateExpand;
+} & {
     /**
-     * Whether the shipping rate can be used for new purchases.
+     * Whether the shipping rate can be set on a subscription.
      */
     active?: boolean;
     /**
-     * The display name of the shipping rate, shown to customers.
+     * The shipping rate's name, shown to customers.
      */
     display_name?: string;
     /**
-     * The estimated range for how long shipping will take.
+     * How long delivery is estimated to take.
      */
     delivery_estimate?: {
         maximum?: {
@@ -5117,66 +6986,308 @@ export type ShippingRateUpdateParams = {
     } | null;
     metadata?: MetadataInput | null;
 };
-export type StatParams = {
-    stats: StatisticQuery[];
+export type SubscriptionCreateParams = {
+    expand?: SubscriptionExpand;
+} & {
+    /**
+     * The customer to subscribe.
+     */
+    customer: string;
+    /**
+     * The prices to bill each period, all on the same interval.
+     */
+    items: SubscriptionItemCreate[];
+    /**
+     * The saved payment method charged for renewals. When null, the customer's `default_payment_method` is charged. An unattached payment method is attached to the customer.
+     */
+    default_payment_method?: string | null;
+    /**
+     * How each invoice is paid. Defaults to `charge_automatically`.
+     * @default charge_automatically
+     */
+    collection_method?: InvoiceCollectionMethod;
+    /**
+     * Whether the customer is absent for the first charge. Defaults to `false`, which starts the recurring agreement renewals refer to. With `true`, the first invoice is charged like a renewal, which requires the customer's earlier agreement to be charged with this payment method.
+     */
+    off_session?: boolean;
+    /**
+     * What happens if the first invoice's charge is declined.
+     */
+    payment_behavior?: SubscriptionPaymentBehavior;
+    /**
+     * For `send_invoice` subscriptions, the number of days the customer has to pay each invoice. Defaults to 30.
+     */
+    days_until_due?: number | null;
+    /**
+     * The taxes applied to each invoice.
+     */
+    default_taxes?: {
+        /**
+         * @min 0
+         * @max 100
+         */
+        percentage: number;
+        display_name: string;
+    }[];
+    /**
+     * Starts the subscription with a free trial of this many days.
+     * @min 1
+     * @max 730
+     */
+    trial_period_days?: number;
+    /**
+     * Starts the subscription with a free trial that ends at this Unix timestamp in milliseconds. Billing periods are counted from the trial end.
+     * @min -8640000000000000
+     * @max 8639904182400000
+     */
+    trial_end_at?: number;
+    /**
+     * Cancels the subscription at this Unix timestamp in milliseconds, or with `period_end`, at the end of the first period. Unused time isn't credited.
+     */
+    cancel_at?: ("period_end" | number) | null;
+    /**
+     * Where each period's order is shipped.
+     */
+    shipping_details?: ShippingDetailsInput | null;
+    /**
+     * The shipping rate to charge each period, at its amount when the subscription is created.
+     */
+    shipping_rate?: string | null;
+    metadata?: MetadataInput | null;
+};
+export type SubscriptionListParams = {
+    expand?: SubscriptionExpand;
+    /**
+     * The ID of the object to list before, for [pagination](/api/pagination).
+     */
+    ending_before?: string;
+    /**
+     * The ID of the object to list after, for [pagination](/api/pagination).
+     */
+    starting_after?: string;
+    /**
+     * The maximum number of objects to return, from 1 to 1000. Defaults to 50.
+     * @min 1
+     * @max 1000
+     * @default 50
+     */
+    limit?: number;
+    /**
+     * [Filters](/api/filtering) for the list, combined with `and` and `or`.
+     */
+    filters?:
+        | SubscriptionFilters
+        | {
+              or: SubscriptionFilters[];
+          }
+        | {
+              and: (
+                  | SubscriptionFilters
+                  | {
+                        or: SubscriptionFilters[];
+                    }
+              )[];
+          };
+};
+export type SubscriptionUpcomingInvoiceParams = {
+    /**
+     * Item changes to preview, in the same shape as an update.
+     */
+    items?: SubscriptionItemUpdate[];
+    /**
+     * When a change to `items` takes effect. Defaults to `now`.
+     */
+    apply_at?: SubscriptionChangeApplyAt;
+    /**
+     * How changing `items` mid-period is billed. Defaults to `always_invoice`.
+     */
+    proration_behavior?: SubscriptionProrationBehavior;
+    /**
+     * When the change is prorated from, as a Unix timestamp in milliseconds. Defaults to now.
+     * @min -8640000000000000
+     * @max 8640000000000000
+     */
+    proration_at?: number;
+};
+export type SubscriptionGetParams = {
+    expand?: SubscriptionExpand;
+};
+export type SubscriptionUpdateParams = {
+    expand?: SubscriptionExpand;
+} & {
+    /**
+     * Items to add, change or remove.
+     */
+    items?: SubscriptionItemUpdate[];
+    apply_at?: SubscriptionChangeApplyAt;
+    proration_behavior?: SubscriptionProrationBehavior;
+    /**
+     * When the change is prorated from, as a Unix timestamp in milliseconds. Defaults to now. The `proration_at` from an upcoming invoice preview made in the last 30 minutes charges what the preview showed.
+     * @min -8640000000000000
+     * @max 8640000000000000
+     */
+    proration_at?: number;
+    /**
+     * What happens if the charge for a change to `items` is declined.
+     */
+    payment_behavior?: SubscriptionPaymentBehavior;
+    /**
+     * `null` cancels the scheduled change. Changing `items` also cancels or replaces it.
+     */
+    pending_change?: null;
+    /**
+     * The saved payment method charged for renewals. When null, the customer's `default_payment_method` is charged.
+     */
+    default_payment_method?: string | null;
+    /**
+     * How future invoices are paid.
+     */
+    collection_method?: InvoiceCollectionMethod;
+    /**
+     * For `send_invoice` subscriptions, the number of days the customer has to pay each invoice.
+     */
+    days_until_due?: number | null;
+    /**
+     * The taxes applied to each invoice.
+     */
+    default_taxes?: {
+        /**
+         * @min 0
+         * @max 100
+         */
+        percentage: number;
+        display_name: string;
+    }[];
+    /**
+     * For a trialing subscription, when the trial ends, as a Unix timestamp in milliseconds. `now` ends the trial and starts the first paid period immediately.
+     */
+    trial_end_at?: "now" | number;
+    /**
+     * Cancels the subscription at this Unix timestamp in milliseconds, or with `period_end`, at the end of the current period. Unused time isn't credited. `null` removes a scheduled cancellation.
+     */
+    cancel_at?: ("period_end" | number) | null;
+    /**
+     * The customer's reason for canceling.
+     */
+    cancellation_details?: SubscriptionCancellationDetailsInput;
+    /**
+     * Where each period's order is shipped.
+     */
+    shipping_details?: ShippingDetailsInput | null;
+    /**
+     * The shipping rate to charge from the next renewal, at its current amount. `null` stops charging shipping.
+     */
+    shipping_rate?: string | null;
+    metadata?: MetadataInput | null;
+};
+export type SubscriptionCancelParams = {
+    expand?: SubscriptionExpand;
+} & {
+    /**
+     * Credits the unused time on the current period with a credit note. Defaults to `false`.
+     */
+    prorate?: boolean;
+    /**
+     * What happens to the credit `prorate` issues for the unused time. `keep` (the default) adds it to the customer's balance, and `refund` refunds what's left of it to the period's payments.
+     */
+    unused_credit?: "keep" | "refund";
+    /**
+     * Why the customer canceled.
+     */
+    cancellation_details?: SubscriptionCancellationDetailsInput;
+};
+export type SubscriptionPauseParams = {
+    expand?: SubscriptionExpand;
+} & {
+    /**
+     * When the subscription resumes on its own, as a Unix timestamp in milliseconds. Without it, the subscription stays paused until it's resumed.
+     */
+    resumes_at?: number | null;
+};
+export type SubscriptionResumeParams = {
+    expand?: SubscriptionExpand;
+};
+export type BillingPortalSessionCreateParams = {
+    /**
+     * The customer to sign in.
+     */
+    customer: string;
+    /**
+     * The subscription the portal opens to. Defaults to `flow.subscription`.
+     */
+    subscription?: string;
+    /**
+     * The page the portal links back to.
+     */
+    return_url?: string | null;
+    flow?: BillingPortalSessionFlowInput;
 };
 import { resource } from "./resource";
 import type { InstanceConfig, RequestConfig, Exact } from "./types";
 import type { Expanded } from "./expands";
 export const resources = (config: InstanceConfig) => ({
-    checkout: {
-        address: {
-            autocomplete: (
-                params: CheckoutAddressAutocompleteParams,
+    checkoutSessions: {
+        discountCode: {
+            apply: (
+                id: string,
+                params: CheckoutSessionDiscountCodeApplyParams,
                 requestConfig?: RequestConfig,
             ): Promise<
-                AddressAutocompleteSuggestion[] | InvalidRequestError | RateLimitError | ServerError
+                | CheckoutSession
+                | InvalidRequestError
+                | InvalidRequestError
+                | InvalidRequestError
+                | RateLimitError
+                | ServerError
             > =>
                 resource({
-                    path: "/v1/checkout/address/autocomplete",
-                    method: "GET",
+                    path: "/v1/checkout_sessions/{id}/discount_code",
+                    method: "POST",
+                    contentType: "application/json",
                     params: {
-                        path: [],
-                        query: ["input", "country"],
+                        path: ["id"],
+                        query: ["expand"],
+                        body: ["code"],
+                    },
+                    config,
+                })(
+                    {
+                        id,
+                    },
+                    params,
+                    requestConfig,
+                ),
+            remove: (
+                id: string,
+                discount: string,
+                params?: CheckoutSessionDiscountCodeRemoveParams,
+                requestConfig?: RequestConfig,
+            ): Promise<
+                | CheckoutSession
+                | InvalidRequestError
+                | InvalidRequestError
+                | InvalidRequestError
+                | RateLimitError
+                | ServerError
+            > =>
+                resource({
+                    path: "/v1/checkout_sessions/{id}/discount_code/{discount}",
+                    method: "DELETE",
+                    params: {
+                        path: ["id", "discount"],
+                        query: ["expand"],
                         body: [],
                     },
                     config,
-                })({}, params, requestConfig),
+                })(
+                    {
+                        id,
+                        discount,
+                    },
+                    params,
+                    requestConfig,
+                ),
         },
-    },
-    checkoutSessions: {
-        publicKey: (
-            id: string,
-            params?: CheckoutSessionPublicKeyParams,
-            requestConfig?: RequestConfig,
-        ): Promise<
-            | {
-                  /**
-                   * The RSA-OAEP 4096-bit public key (SPKI, base64-encoded) for this checkout session.
-                   */
-                  public_key: string;
-              }
-            | InvalidRequestError
-            | InvalidRequestError
-            | RateLimitError
-            | ServerError
-        > =>
-            resource({
-                path: "/v1/checkout_sessions/{id}/public_key",
-                method: "GET",
-                params: {
-                    path: ["id"],
-                    query: [],
-                    body: [],
-                },
-                config,
-            })(
-                {
-                    id,
-                },
-                params,
-                requestConfig,
-            ),
         get: <P extends CheckoutSessionGetParams>(
             id: string,
             params?: Exact<P, CheckoutSessionGetParams>,
@@ -5232,11 +7343,15 @@ export const resources = (config: InstanceConfig) => ({
                     path: ["id"],
                     query: ["expand"],
                     body: [
-                        "amount",
+                        "allow_discount_codes",
                         "line_items",
+                        "discounts",
                         "customer",
                         "customer_details",
                         "shipping_details",
+                        "shipping_address_collection",
+                        "billing_details_collection",
+                        "phone_number_collection",
                         "billing_details",
                         "shipping_options",
                         "shipping_rate",
@@ -5260,15 +7375,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: CheckoutSession[];
                         }
@@ -5278,15 +7393,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<CheckoutSession, P["expand"]>[];
                         }
@@ -5322,11 +7437,15 @@ export const resources = (config: InstanceConfig) => ({
                     path: [],
                     query: ["expand"],
                     body: [
-                        "amount",
+                        "allow_discount_codes",
                         "line_items",
+                        "discounts",
                         "customer",
                         "customer_details",
                         "shipping_details",
+                        "shipping_address_collection",
+                        "billing_details_collection",
+                        "phone_number_collection",
                         "shipping_options",
                         "invoice",
                         "dual_pricing",
@@ -5335,6 +7454,8 @@ export const resources = (config: InstanceConfig) => ({
                         "payment_method_types",
                         "submit_label",
                         "success_url",
+                        "subscription_data",
+                        "subscription",
                     ],
                 },
                 config,
@@ -5387,7 +7508,17 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: [],
                     query: ["expand"],
-                    body: ["invoice", "line_items", "default_taxes", "memo", "metadata"],
+                    body: [
+                        "invoice",
+                        "line_items",
+                        "reason",
+                        "refund_amount",
+                        "credit_amount",
+                        "out_of_band_amount",
+                        "default_taxes",
+                        "memo",
+                        "metadata",
+                    ],
                 },
                 config,
             })({}, params, requestConfig),
@@ -5399,15 +7530,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: CreditNote[];
                         }
@@ -5417,15 +7548,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<CreditNote, P["expand"]>[];
                         }
@@ -5536,6 +7667,146 @@ export const resources = (config: InstanceConfig) => ({
                 requestConfig,
             ),
     },
+    customerBalanceTransactions: {
+        create: (
+            params: CustomerBalanceTransactionCreateParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | CustomerBalanceTransaction
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/customer_balance_transactions",
+                method: "POST",
+                contentType: "application/json",
+                params: {
+                    path: [],
+                    query: ["expand"],
+                    body: ["customer", "amount", "description", "metadata"],
+                },
+                config,
+            })({}, params, requestConfig),
+        list: <P extends CustomerBalanceTransactionListParams>(
+            params?: Exact<P, CustomerBalanceTransactionListParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | {
+                            /**
+                             * The object's type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more objects beyond this page.
+                             */
+                            has_more: boolean;
+                            /**
+                             * The objects on this page.
+                             */
+                            items: CustomerBalanceTransaction[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | {
+                            /**
+                             * The object's type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more objects beyond this page.
+                             */
+                            has_more: boolean;
+                            /**
+                             * The objects on this page.
+                             */
+                            items: Expanded<CustomerBalanceTransaction, P["expand"]>[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/customer_balance_transactions",
+                method: "GET",
+                params: {
+                    path: [],
+                    query: ["expand", "ending_before", "starting_after", "limit", "filters"],
+                    body: [],
+                },
+                config,
+            })({}, params, requestConfig),
+        get: <P extends CustomerBalanceTransactionGetParams>(
+            id: string,
+            params?: Exact<P, CustomerBalanceTransactionGetParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | CustomerBalanceTransaction
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | Expanded<CustomerBalanceTransaction, P["expand"]>
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/customer_balance_transactions/{id}",
+                method: "GET",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        update: (
+            id: string,
+            params?: CustomerBalanceTransactionUpdateParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | CustomerBalanceTransaction
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/customer_balance_transactions/{id}",
+                method: "PATCH",
+                contentType: "application/json",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: ["description", "metadata"],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+    },
     customers: {
         create: (
             params?: CustomerCreateParams,
@@ -5554,7 +7825,14 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: [],
                     query: [],
-                    body: ["name", "email", "phone", "metadata"],
+                    body: [
+                        "name",
+                        "email",
+                        "phone",
+                        "shipping_details",
+                        "default_payment_method",
+                        "metadata",
+                    ],
                 },
                 config,
             })({}, params, requestConfig),
@@ -5564,15 +7842,15 @@ export const resources = (config: InstanceConfig) => ({
         ): Promise<
             | {
                   /**
-                   * Literal representing the object’s type.
+                   * The object's type.
                    */
                   object: "list";
                   /**
-                   * Whether there are more items in the list
+                   * Whether there are more objects beyond this page.
                    */
                   has_more: boolean;
                   /**
-                   * An array containing the current page of list items
+                   * The objects on this page.
                    */
                   items: Customer[];
               }
@@ -5605,7 +7883,7 @@ export const resources = (config: InstanceConfig) => ({
               }
             | InvalidRequestError
             | InvalidRequestError
-            | IdempotencyError
+            | (IdempotencyError | InvalidRequestError)
             | RateLimitError
             | ServerError
         > =>
@@ -5667,7 +7945,14 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: ["id"],
                     query: [],
-                    body: ["name", "email", "phone", "metadata"],
+                    body: [
+                        "name",
+                        "email",
+                        "phone",
+                        "shipping_details",
+                        "default_payment_method",
+                        "metadata",
+                    ],
                 },
                 config,
             })(
@@ -5677,6 +7962,95 @@ export const resources = (config: InstanceConfig) => ({
                 params,
                 requestConfig,
             ),
+    },
+    appliedDiscounts: {
+        get: <P extends AppliedDiscountGetParams>(
+            id: string,
+            params?: Exact<P, AppliedDiscountGetParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | AppliedDiscount
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | Expanded<AppliedDiscount, P["expand"]>
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/applied_discounts/{id}",
+                method: "GET",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        list: <P extends AppliedDiscountListParams>(
+            params?: Exact<P, AppliedDiscountListParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | {
+                            /**
+                             * The object's type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more objects beyond this page.
+                             */
+                            has_more: boolean;
+                            /**
+                             * The objects on this page.
+                             */
+                            items: AppliedDiscount[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | {
+                            /**
+                             * The object's type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more objects beyond this page.
+                             */
+                            has_more: boolean;
+                            /**
+                             * The objects on this page.
+                             */
+                            items: Expanded<AppliedDiscount, P["expand"]>[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/applied_discounts",
+                method: "GET",
+                params: {
+                    path: [],
+                    query: ["expand", "ending_before", "starting_after", "limit", "filters"],
+                    body: [],
+                },
+                config,
+            })({}, params, requestConfig),
     },
     discounts: {
         create: (
@@ -5698,9 +8072,15 @@ export const resources = (config: InstanceConfig) => ({
                     query: ["expand"],
                     body: [
                         "name",
+                        "code",
+                        "active",
                         "amount_off",
                         "percent_off",
-                        "promotion_code",
+                        "expires_at",
+                        "max_redemptions",
+                        "minimum_amount",
+                        "first_purchase_only",
+                        "once_per_customer",
                         "applies_to",
                         "metadata",
                     ],
@@ -5715,15 +8095,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Discount[];
                         }
@@ -5733,15 +8113,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<Discount, P["expand"]>[];
                         }
@@ -5847,7 +8227,7 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: ["id"],
                     query: ["expand"],
-                    body: ["name", "promotion_code", "metadata"],
+                    body: ["name", "active", "metadata"],
                 },
                 config,
             })(
@@ -5865,9 +8245,16 @@ export const resources = (config: InstanceConfig) => ({
             requestConfig?: RequestConfig,
         ): Promise<
             undefined extends P["expand"]
-                ? Dispute | InvalidRequestError | InvalidRequestError | RateLimitError | ServerError
+                ?
+                      | Dispute
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
                 :
                       | Expanded<Dispute, P["expand"]>
+                      | InvalidRequestError
                       | InvalidRequestError
                       | InvalidRequestError
                       | RateLimitError
@@ -5897,6 +8284,7 @@ export const resources = (config: InstanceConfig) => ({
             | Dispute
             | InvalidRequestError
             | InvalidRequestError
+            | InvalidRequestError
             | (IdempotencyError | InvalidRequestError)
             | RateLimitError
             | ServerError
@@ -5908,7 +8296,7 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: ["id"],
                     query: ["expand"],
-                    body: ["evidence", "metadata", "submit"],
+                    body: ["evidence", "metadata", "submit", "loss_accepted"],
                 },
                 config,
             })(
@@ -5926,36 +8314,38 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Dispute[];
                         }
+                      | InvalidRequestError
                       | InvalidRequestError
                       | RateLimitError
                       | ServerError
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<Dispute, P["expand"]>[];
                         }
+                      | InvalidRequestError
                       | InvalidRequestError
                       | RateLimitError
                       | ServerError
@@ -6017,15 +8407,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<Event, P["expand"]>[];
                         }
@@ -6090,6 +8480,7 @@ export const resources = (config: InstanceConfig) => ({
             | File
             | InvalidRequestError
             | InvalidRequestError
+            | InvalidRequestError
             | (IdempotencyError | InvalidRequestError)
             | RateLimitError
             | ServerError
@@ -6119,15 +8510,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: File[];
                         }
@@ -6137,15 +8528,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<File, P["expand"]>[];
                         }
@@ -6166,7 +8557,14 @@ export const resources = (config: InstanceConfig) => ({
         create: (
             params: FileCreateParams,
             requestConfig?: RequestConfig,
-        ): Promise<File | InvalidRequestError | IdempotencyError | RateLimitError | ServerError> =>
+        ): Promise<
+            | File
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
             resource({
                 path: "/v1/files",
                 method: "POST",
@@ -6230,8 +8628,11 @@ export const resources = (config: InstanceConfig) => ({
                         "billing_address",
                         "shipping_details",
                         "line_items",
+                        "discounts",
                         "due_at",
                         "days_until_due",
+                        "collection_method",
+                        "default_payment_method",
                         "metadata",
                         "attachments",
                         "memo",
@@ -6250,15 +8651,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Invoice[];
                         }
@@ -6268,15 +8669,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<Invoice, P["expand"]>[];
                         }
@@ -6383,8 +8784,11 @@ export const resources = (config: InstanceConfig) => ({
                         "billing_address",
                         "shipping_details",
                         "line_items",
+                        "discounts",
                         "due_at",
                         "days_until_due",
+                        "collection_method",
+                        "default_payment_method",
                         "metadata",
                         "attachments",
                         "memo",
@@ -6654,7 +9058,7 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: ["id"],
                     query: ["expand"],
-                    body: ["billing_details", "customer"],
+                    body: ["billing_details", "customer", "allow_redisplay"],
                 },
                 config,
             })(
@@ -6672,15 +9076,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: PaymentMethod[];
                         }
@@ -6690,15 +9094,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<PaymentMethod, P["expand"]>[];
                         }
@@ -6752,6 +9156,7 @@ export const resources = (config: InstanceConfig) => ({
         ): Promise<
             | Payment
             | (InvalidRequestError | PaymentError)
+            | InvalidRequestError
             | (InvalidRequestError | IdempotencyError)
             | RateLimitError
             | ServerError
@@ -6770,6 +9175,9 @@ export const resources = (config: InstanceConfig) => ({
                         "description",
                         "invoice",
                         "metadata",
+                        "mandate_data",
+                        "off_session",
+                        "recurring",
                         "payment_method",
                         "statement_descriptor",
                     ],
@@ -6784,36 +9192,38 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Payment[];
                         }
+                      | InvalidRequestError
                       | InvalidRequestError
                       | RateLimitError
                       | ServerError
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<Payment, P["expand"]>[];
                         }
+                      | InvalidRequestError
                       | InvalidRequestError
                       | RateLimitError
                       | ServerError
@@ -6961,7 +9371,7 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: [],
                     query: ["expand"],
-                    body: ["product", "active", "description", "amount", "type", "metadata"],
+                    body: ["product", "active", "name", "amount", "type", "recurring", "metadata"],
                 },
                 config,
             })({}, params, requestConfig),
@@ -6973,15 +9383,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Price[];
                         }
@@ -6991,15 +9401,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<Price, P["expand"]>[];
                         }
@@ -7066,7 +9476,7 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: ["id"],
                     query: ["expand"],
-                    body: ["active", "description", "metadata"],
+                    body: ["active", "name", "metadata"],
                 },
                 config,
             })(
@@ -7095,7 +9505,15 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: [],
                     query: ["expand"],
-                    body: ["name", "description", "active", "images", "metadata"],
+                    body: [
+                        "name",
+                        "description",
+                        "sku",
+                        "attributes",
+                        "active",
+                        "images",
+                        "metadata",
+                    ],
                 },
                 config,
             })({}, params, requestConfig),
@@ -7107,15 +9525,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Product[];
                         }
@@ -7125,15 +9543,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<Product, P["expand"]>[];
                         }
@@ -7235,7 +9653,16 @@ export const resources = (config: InstanceConfig) => ({
                 params: {
                     path: ["id"],
                     query: ["expand"],
-                    body: ["name", "description", "active", "default_price", "images", "metadata"],
+                    body: [
+                        "name",
+                        "description",
+                        "sku",
+                        "attributes",
+                        "active",
+                        "default_price",
+                        "images",
+                        "metadata",
+                    ],
                 },
                 config,
             })(
@@ -7285,15 +9712,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Refund[];
                         }
@@ -7303,15 +9730,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<Refund, P["expand"]>[];
                         }
@@ -7383,6 +9810,112 @@ export const resources = (config: InstanceConfig) => ({
                 requestConfig,
             ),
     },
+    mandates: {
+        create: (
+            params: MandateCreateParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | Mandate
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/mandates",
+                method: "POST",
+                contentType: "application/json",
+                params: {
+                    path: [],
+                    query: [],
+                    body: ["payment_method", "customer_acceptance", "authorization_text"],
+                },
+                config,
+            })({}, params, requestConfig),
+        list: (
+            params?: MandateListParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | {
+                  /**
+                   * The object's type.
+                   */
+                  object: "list";
+                  /**
+                   * Whether there are more objects beyond this page.
+                   */
+                  has_more: boolean;
+                  /**
+                   * The objects on this page.
+                   */
+                  items: Mandate[];
+              }
+            | InvalidRequestError
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/mandates",
+                method: "GET",
+                params: {
+                    path: [],
+                    query: ["ending_before", "starting_after", "limit", "filters"],
+                    body: [],
+                },
+                config,
+            })({}, params, requestConfig),
+        get: (
+            id: string,
+            params?: MandateGetParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            Mandate | InvalidRequestError | InvalidRequestError | RateLimitError | ServerError
+        > =>
+            resource({
+                path: "/v1/mandates/{id}",
+                method: "GET",
+                params: {
+                    path: ["id"],
+                    query: [],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        revoke: (
+            id: string,
+            params?: MandateRevokeParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | Mandate
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/mandates/{id}/revoke",
+                method: "POST",
+                params: {
+                    path: ["id"],
+                    query: [],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+    },
     shippingRates: {
         create: (
             params: ShippingRateCreateParams,
@@ -7413,15 +9946,15 @@ export const resources = (config: InstanceConfig) => ({
                 ?
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: ShippingRate[];
                         }
@@ -7431,15 +9964,15 @@ export const resources = (config: InstanceConfig) => ({
                 :
                       | {
                             /**
-                             * Literal representing the object’s type.
+                             * The object's type.
                              */
                             object: "list";
                             /**
-                             * Whether there are more items in the list
+                             * Whether there are more objects beyond this page.
                              */
                             has_more: boolean;
                             /**
-                             * An array containing the current page of list items
+                             * The objects on this page.
                              */
                             items: Expanded<ShippingRate, P["expand"]>[];
                         }
@@ -7522,19 +10055,314 @@ export const resources = (config: InstanceConfig) => ({
                 requestConfig,
             ),
     },
-    stats: (
-        params: StatParams,
-        requestConfig?: RequestConfig,
-    ): Promise<Stats | InvalidRequestError | RateLimitError | ServerError> =>
-        resource({
-            path: "/v1/stats",
-            method: "POST",
-            contentType: "application/json",
-            params: {
-                path: [],
-                query: [],
-                body: ["stats"],
-            },
-            config,
-        })({}, params, requestConfig),
+    subscriptions: {
+        create: (
+            params: SubscriptionCreateParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | Subscription
+            | (InvalidRequestError | PaymentError)
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/subscriptions",
+                method: "POST",
+                contentType: "application/json",
+                params: {
+                    path: [],
+                    query: ["expand"],
+                    body: [
+                        "customer",
+                        "items",
+                        "default_payment_method",
+                        "collection_method",
+                        "off_session",
+                        "payment_behavior",
+                        "days_until_due",
+                        "default_taxes",
+                        "trial_period_days",
+                        "trial_end_at",
+                        "cancel_at",
+                        "shipping_details",
+                        "shipping_rate",
+                        "metadata",
+                    ],
+                },
+                config,
+            })({}, params, requestConfig),
+        list: <P extends SubscriptionListParams>(
+            params?: Exact<P, SubscriptionListParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | {
+                            /**
+                             * The object's type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more objects beyond this page.
+                             */
+                            has_more: boolean;
+                            /**
+                             * The objects on this page.
+                             */
+                            items: Subscription[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | {
+                            /**
+                             * The object's type.
+                             */
+                            object: "list";
+                            /**
+                             * Whether there are more objects beyond this page.
+                             */
+                            has_more: boolean;
+                            /**
+                             * The objects on this page.
+                             */
+                            items: Expanded<Subscription, P["expand"]>[];
+                        }
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/subscriptions",
+                method: "GET",
+                params: {
+                    path: [],
+                    query: ["expand", "ending_before", "starting_after", "limit", "filters"],
+                    body: [],
+                },
+                config,
+            })({}, params, requestConfig),
+        upcomingInvoice: (
+            id: string,
+            params?: SubscriptionUpcomingInvoiceParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | UpcomingInvoice
+            | InvalidRequestError
+            | InvalidRequestError
+            | InvalidRequestError
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/subscriptions/{id}/upcoming_invoice",
+                method: "GET",
+                params: {
+                    path: ["id"],
+                    query: ["items", "apply_at", "proration_behavior", "proration_at"],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        get: <P extends SubscriptionGetParams>(
+            id: string,
+            params?: Exact<P, SubscriptionGetParams>,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            undefined extends P["expand"]
+                ?
+                      | Subscription
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+                :
+                      | Expanded<Subscription, P["expand"]>
+                      | InvalidRequestError
+                      | InvalidRequestError
+                      | RateLimitError
+                      | ServerError
+        > =>
+            resource({
+                path: "/v1/subscriptions/{id}",
+                method: "GET",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        update: (
+            id: string,
+            params?: SubscriptionUpdateParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | Subscription
+            | (InvalidRequestError | PaymentError)
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/subscriptions/{id}",
+                method: "PATCH",
+                contentType: "application/json",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: [
+                        "items",
+                        "apply_at",
+                        "proration_behavior",
+                        "proration_at",
+                        "payment_behavior",
+                        "pending_change",
+                        "default_payment_method",
+                        "collection_method",
+                        "days_until_due",
+                        "default_taxes",
+                        "trial_end_at",
+                        "cancel_at",
+                        "cancellation_details",
+                        "shipping_details",
+                        "shipping_rate",
+                        "metadata",
+                    ],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        cancel: (
+            id: string,
+            params?: SubscriptionCancelParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | Subscription
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/subscriptions/{id}/cancel",
+                method: "POST",
+                contentType: "application/json",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: ["prorate", "unused_credit", "cancellation_details"],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        pause: (
+            id: string,
+            params?: SubscriptionPauseParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | Subscription
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/subscriptions/{id}/pause",
+                method: "POST",
+                contentType: "application/json",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: ["resumes_at"],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+        resume: (
+            id: string,
+            params?: SubscriptionResumeParams,
+            requestConfig?: RequestConfig,
+        ): Promise<
+            | Subscription
+            | InvalidRequestError
+            | InvalidRequestError
+            | (IdempotencyError | InvalidRequestError)
+            | RateLimitError
+            | ServerError
+        > =>
+            resource({
+                path: "/v1/subscriptions/{id}/resume",
+                method: "POST",
+                params: {
+                    path: ["id"],
+                    query: ["expand"],
+                    body: [],
+                },
+                config,
+            })(
+                {
+                    id,
+                },
+                params,
+                requestConfig,
+            ),
+    },
+    billingPortal: {
+        sessions: {
+            create: (
+                params: BillingPortalSessionCreateParams,
+                requestConfig?: RequestConfig,
+            ): Promise<
+                | BillingPortalSession
+                | InvalidRequestError
+                | (IdempotencyError | InvalidRequestError)
+                | RateLimitError
+                | ServerError
+            > =>
+                resource({
+                    path: "/v1/billing_portal/sessions",
+                    method: "POST",
+                    contentType: "application/json",
+                    params: {
+                        path: [],
+                        query: [],
+                        body: ["customer", "subscription", "return_url", "flow"],
+                    },
+                    config,
+                })({}, params, requestConfig),
+        },
+    },
 });

@@ -1,6 +1,7 @@
 import { BiasError } from "./index";
 import { retry } from "./retry";
-import type { RequestConfig, Resource } from "./types";
+import { type Connection, readStream, reconnectingStream } from "./stream";
+import type { InstanceConfig, RequestConfig, Resource } from "./types";
 
 function makePath(path: string, params: Record<string, any>) {
     return path.replace(/\{([^}]+)\}/g, (_, key) => {
@@ -55,6 +56,7 @@ function platformString() {
 function buildFormData(data: Record<string, any>) {
     const formData = new FormData();
     for (const [key, value] of Object.entries(data)) {
+        if (value === undefined) continue;
         formData.append(key, value);
     }
     return formData;
@@ -74,6 +76,43 @@ export async function makeRequest(
         }
     }
 
+    const connection = await send(input, mergedConfig, resource);
+    const { response } = connection;
+
+    if (input.stream === true && response.ok) {
+        if (mergedConfig.reconnect === false) return readStream(connection);
+        return reconnectingStream({
+            first: connection,
+            connect: () => send(input, mergedConfig, resource),
+            list: (page) =>
+                send(
+                    { ...input, stream: undefined, ending_before: undefined, ...page },
+                    mergedConfig,
+                    resource,
+                ),
+            limit: input.limit,
+            signal: mergedConfig.signal,
+        });
+    }
+
+    const contentType = response.headers.get("Content-Type")?.split(";", 1)[0].trim().toLowerCase();
+    if (contentType !== "application/json" && response.status >= 200 && response.status < 300) {
+        const blob = await response.blob();
+        // get file name
+        const fileName = response.headers
+            .get("Content-Disposition")
+            ?.match(/filename="([^"]+)"/)?.[1];
+        return new File([blob], fileName || "file", { type: blob.type });
+    }
+
+    return await response.json();
+}
+
+async function send(
+    input: Record<string, any>,
+    mergedConfig: InstanceConfig & RequestConfig,
+    resource: Omit<Resource, "config">,
+): Promise<Connection> {
     const queryString = new URLSearchParams(
         Object.fromEntries(
             Object.entries(pick(input, resource.params.query))
@@ -138,62 +177,5 @@ export async function makeRequest(
         });
     }, mergedConfig.networkRetries ?? 1);
 
-    if (input.stream === true && response.ok) {
-        return parseJsonLines(response, controller);
-    }
-
-    const contentType = response.headers.get("Content-Type");
-    if (contentType !== "application/json" && response.status >= 200 && response.status < 300) {
-        const blob = await response.blob();
-        // get file name
-        const fileName = response.headers
-            .get("Content-Disposition")
-            ?.match(/filename="([^"]+)"/)?.[1];
-        return new File([blob], fileName || "file", { type: blob.type });
-    }
-
-    return await response.json();
-}
-
-async function* readLines(reader: ReadableStreamDefaultReader<Uint8Array<ArrayBufferLike>>) {
-    const utf8Decoder = new TextDecoder("utf-8");
-    const { value, done } = await reader.read();
-    let chunk = value ? utf8Decoder.decode(value, { stream: true }) : "";
-
-    const re = /\r?\n/g;
-    let startIndex = 0;
-    let readerDone = done;
-
-    for (;;) {
-        const result = re.exec(chunk);
-        if (!result) {
-            if (readerDone) break;
-            const remainder = chunk.substring(startIndex);
-            const { value, done } = await reader.read();
-            chunk = remainder + (value ? utf8Decoder.decode(value, { stream: true }) : "");
-            readerDone = done;
-            startIndex = re.lastIndex = 0;
-            continue;
-        }
-        const line = chunk.substring(startIndex, result.index);
-        if (line.length > 0) yield line;
-        startIndex = re.lastIndex;
-    }
-    if (startIndex < chunk.length) {
-        // The last line didn't end in a newline char
-        const line = chunk.substring(startIndex);
-        if (line.length > 0) yield line;
-    }
-}
-
-async function* parseJsonLines(response: Response, controller: AbortController) {
-    try {
-        if (!response.body) throw new Error("No body on fetch response");
-        const reader = response.body.getReader();
-        for await (const line of readLines(reader)) {
-            yield JSON.parse(line);
-        }
-    } finally {
-        controller!.abort();
-    }
+    return { response, controller };
 }
